@@ -154,15 +154,17 @@ merge は作業者がする。
 ### merge の前に確かめる手順
 
 1. 新しい worktree で、`gh pr checkout <N>` で PR のブランチを取る。worktree ごとに Docker のボリュームが分かれるので、初回は gem と npm を全部入れ直し、数分かかる
-2. `Dockerfile.dev` が変わる PR では、`docker compose build web` でイメージを作り直してから起動する
-3. `docker compose exec web npm ci` で npm の依存を入れ直す。`bin/ci` は gem しか入れ直さないので、これを飛ばすと、古い版のままテストが通ってしまう
-4. `docker compose exec web bin/ci` を回す
-5. 更新の種類ごとに、次を足して確かめる
+2. `Dockerfile.dev` が変わる PR では、`docker compose build web` でイメージを作り直す
+3. `docker compose run --rm -T web bash -c "npm ci && bin/ci"` を回す
+   - `docker compose up` で起動せず、`run` で使い捨てのコンテナを立てる。ほかの worktree のコンテナが同じ番号のポートを使っていると、`up` は起動に失敗するため(`run` はポートを開けない)
+   - `npm ci` は、npm の依存を入れ直す。`bin/ci` は gem しか入れ直さないので、これを飛ばすと、古い版のままテストが通ってしまう
+4. 更新の種類ごとに、次を足して確かめる
 
 | 更新の種類 | 足して確かめること |
 |---|---|
 | minor と patch のまとめ | 無し(`bin/ci` が通れば足りる) |
 | major | 変更点(リリースノートや CHANGELOG)を読み、影響がある画面や機能を手元で試す |
+| Node の major | 偶数の版(長期サポートになる版)だけを merge する。奇数の版の PR は、半年ほどでサポートが切れるので閉じる |
 | Ruby と Node の土台 | 下の「版のそろえ方」の commit を足し、`docker build -t daily_harness .` で本番のイメージも作れることを見る(`bin/ci` は開発用のイメージの中で回るので、本番の `Dockerfile` を試さない) |
 
 報告には、`bin/ci` の結果と、足して試したことを書く。
@@ -175,7 +177,7 @@ Dependabot は、`FROM` の行に文字で書いたイメージの版しか上�
 | 版 | Dependabot が上げる所 | 手でそろえる所 |
 |---|---|---|
 | Ruby | `Dockerfile.dev` の `FROM ruby:` | `.ruby-version`、`Dockerfile` の `ARG RUBY_VERSION`(#4 で `FROM` に文字で書くまで) |
-| Node | `Dockerfile.dev` の `FROM node:` | `package.json` の engines。直した後に `docker compose exec web npm install --package-lock-only` で `package-lock.json` にも写す |
+| Node | `Dockerfile.dev` の `FROM node:` | `package.json` の engines。直した後に `docker compose run --rm -T web npm install --package-lock-only` で `package-lock.json` にも写す |
 
 足した commit の push は、ほかの push と同じく作業者の指示を受けてから行う(下の「remote mutation は明示許可制」)。
 Dependabot は、ほかの人が commit を足した PR を自動で作り直さなくなる。
