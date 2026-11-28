@@ -90,6 +90,14 @@ RSpec.describe "戦略の API", type: :request do
         expect(Strategy.find(response.parsed_body["id"]).user).to eq(user)
       end
 
+      it "名前が空なら、422 で文言を返し、登録しない" do
+        expect { post "/api/strategies", params: { strategy: { name: "", kind: "laser" } }, as: :json }
+          .not_to change(Strategy, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "名前を入力してください" ])
+      end
+
       it "種類を送らなければ、422 で文言を返す" do
         post "/api/strategies", params: { strategy: { name: "筋トレをする" } }, as: :json
 
@@ -144,6 +152,14 @@ RSpec.describe "戦略の API", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body).to eq("errors" => [ "戦略メモは10000文字以内で入力してください" ])
         expect(strategy.reload.memo).to eq("")
+      end
+
+      it "名前を空にしたら、422 で文言を返し、変えない" do
+        patch "/api/strategies/#{strategy.id}", params: { strategy: { name: "" } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "名前を入力してください" ])
+        expect(strategy.reload.name).to eq("カフェで作業する")
       end
 
       it "種類を空にしたら、422 で文言を返し、変えない" do

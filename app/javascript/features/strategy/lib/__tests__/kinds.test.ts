@@ -1,5 +1,5 @@
 import type { Strategy } from '../types'
-import { groupByKind } from '../kinds'
+import { groupByKind, strategyKindLabel } from '../kinds'
 
 const strategy = (id: number, kind: Strategy['kind']): Strategy => ({ id, name: `戦略${id}`, kind, archived_at: null })
 
@@ -18,5 +18,12 @@ describe('groupByKind', () => {
       ['laser', 0],
       ['charge', 0],
     ])
+  })
+})
+
+describe('strategyKindLabel', () => {
+  it('種類を画面の言葉にする', () => {
+    expect(strategyKindLabel('laser')).toBe('レーザー')
+    expect(strategyKindLabel('charge')).toBe('チャージ')
   })
 })

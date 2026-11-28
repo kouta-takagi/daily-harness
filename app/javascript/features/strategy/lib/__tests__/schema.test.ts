@@ -16,6 +16,10 @@ describe('strategyNameSchema', () => {
   it('101文字なら、サーバーと同じ文言で断る', () => {
     expect(strategyNameSchema.safeParse('あ'.repeat(101)).error?.issues[0].message).toBe('名前は100文字以内で入力してください')
   })
+
+  it('絵文字を1文字に数える', () => {
+    expect(strategyNameSchema.safeParse('😀'.repeat(100)).success).toBe(true)
+  })
 })
 
 describe('strategyMemoSchema', () => {

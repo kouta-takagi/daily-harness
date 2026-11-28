@@ -25,6 +25,16 @@ RSpec.describe Strategy, type: :model do
       expect(strategy.name).to eq("カフェで作業する")
     end
 
+    it "全角の空白だけなら invalid" do
+      strategy.name = "　"
+      expect(strategy).not_to be_valid
+    end
+
+    it "絵文字を1文字に数える" do
+      strategy.name = "😀" * 100
+      expect(strategy).to be_valid
+    end
+
     it "100文字なら valid" do
       strategy.name = "あ" * 100
       expect(strategy).to be_valid
