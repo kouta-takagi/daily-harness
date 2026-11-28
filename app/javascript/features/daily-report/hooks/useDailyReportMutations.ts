@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { strategyKeys } from '@/features/strategy'
 import { todoKeys } from '@/features/todo'
 import {
   addReportStrategy,
@@ -14,7 +15,7 @@ import {
   type ReportStrategyChanges,
   type ReportTodoChanges,
 } from '../lib/api'
-import { addDays } from '../lib/dates'
+import { addDays } from '@/shared/lib/dates'
 import { dailyReportKeys } from '../lib/queryKeys'
 import type { DailyReport } from '../lib/types'
 import { useSaveStatus } from './useSaveStatus'
@@ -28,6 +29,7 @@ function useWriteDailyReport<V>(
   date: string,
   mutationFn: (variables: V) => Promise<DailyReport>,
   touchesTodos: (variables: V) => boolean = () => false,
+  touchesStrategyUsage = false,
 ) {
   const queryClient = useQueryClient()
   const status = useSaveStatus()
@@ -43,6 +45,8 @@ function useWriteDailyReport<V>(
       void queryClient.invalidateQueries({ queryKey: dailyReportKeys.lists() })
       // 項目の結果で完了が変わり、やりたいことの一覧に出るものが変わる
       if (touchesTodos(variables)) void queryClient.invalidateQueries({ queryKey: todoKeys.lists() })
+      // 評価と感想で、戦略の一覧の数と、戦略の詳細の記録が変わる
+      if (touchesStrategyUsage) void queryClient.invalidateQueries({ queryKey: strategyKeys.all })
       status.saved()
     },
     onError: status.failed,
@@ -80,10 +84,10 @@ export const useAddReportStrategy = (date: string) =>
   useWriteDailyReport(date, (strategyId: number) => addReportStrategy(date, strategyId))
 
 export const useUpdateReportStrategy = (date: string, id: number) =>
-  useWriteDailyReport(date, (changes: ReportStrategyChanges) => updateReportStrategy(date, id, changes))
+  useWriteDailyReport(date, (changes: ReportStrategyChanges) => updateReportStrategy(date, id, changes), undefined, true)
 
 export const useRemoveReportStrategy = (date: string, id: number) =>
-  useWriteDailyReport(date, () => removeReportStrategy(date, id))
+  useWriteDailyReport(date, () => removeReportStrategy(date, id), undefined, true)
 
 // 返事は次の日の日報なので、表示中の日の書き込みとは重ならない
 export const useCarryStrategiesOver = (date: string) => useWriteDailyReport(addDays(date, 1), () => carryStrategiesOver(date))

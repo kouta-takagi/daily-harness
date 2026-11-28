@@ -2,6 +2,7 @@
 class Api::StrategiesController < ApplicationController
   def index
     @strategies = current_user.strategies.active.order(:id)
+    @usages = Strategy::Usage.index_by_strategy(@strategies)
   end
 
   def show

@@ -32,6 +32,10 @@ export function addDays(date: string, days: number): string {
   return toIsoDate(new Date(parse(date).getTime() + days * DAY_MS))
 }
 
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parse(to).getTime() - parse(from).getTime()) / DAY_MS)
+}
+
 export function dayOfWeek(date: string): string {
   return DAY_OF_WEEK[parse(date).getUTCDay()]
 }
@@ -49,6 +53,15 @@ export function weekOf(date: string): string[] {
 export function formatMonthDay(date: string): string {
   const parsed = parse(date)
   return `${parsed.getUTCMonth() + 1}月${parsed.getUTCDate()}日`
+}
+
+export function formatMonthDayWithWeekday(date: string): string {
+  return `${formatMonthDay(date)}(${dayOfWeek(date)})`
+}
+
+export function formatSlashDate(date: string): string {
+  const parsed = parse(date)
+  return `${parsed.getUTCMonth() + 1}/${parsed.getUTCDate()}`
 }
 
 export function formatHeading(date: string): string {

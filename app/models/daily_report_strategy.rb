@@ -5,6 +5,12 @@ class DailyReportStrategy < ApplicationRecord
   belongs_to :daily_report
   belongs_to :strategy
 
+  # 評価がある日だけを、使った日とする。指す戦略の持ち主の日報だけを数える
+  scope :used, -> {
+    where.not(rating: nil).joins(:daily_report, :strategy)
+      .where(DailyReport.arel_table[:user_id].eq(Strategy.arel_table[:user_id]))
+  }
+
   normalizes :impression, with: ->(impression) { impression.to_s }, apply_to_nil: true
 
   validates :rating, inclusion: { in: 1..5 }, allow_nil: true

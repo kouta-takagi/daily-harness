@@ -27,8 +27,37 @@ RSpec.describe "戦略の API", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body.pluck("id")).to eq([ first.id, second.id ])
-        expect(response.parsed_body.first.keys).to contain_exactly("id", "name", "kind", "archived_at")
+        expect(response.parsed_body.first.keys).to contain_exactly(
+          "id", "name", "kind", "archived_at", "use_count", "average_rating", "last_used_on"
+        )
         expect(response.parsed_body.first["kind"]).to eq("charge")
+      end
+
+      it "戦略ごとに、使った回数、平均の評価、最後に使った日を返す。評価が空の日は数えない" do
+        strategy
+        unused = create(:strategy, user:)
+        { "2026-11-26" => 4, "2026-11-27" => nil, "2026-11-28" => 3 }.each do |date, rating|
+          create(:daily_report_strategy, daily_report: create(:daily_report, user:, date:), strategy:, rating:)
+        end
+
+        get "/api/strategies", as: :json
+
+        expect(response.parsed_body.find { it["id"] == strategy.id })
+          .to include("use_count" => 2, "average_rating" => 3.5, "last_used_on" => "2026-11-28")
+        expect(response.parsed_body.find { it["id"] == unused.id })
+          .to include("use_count" => 0, "average_rating" => nil, "last_used_on" => nil)
+      end
+
+      it "他の人の日報の記録は数えない" do
+        create(:daily_report_strategy, daily_report: create(:daily_report, user:, date: "2026-11-28"), strategy:, rating: 5)
+        others_report = create(:daily_report, user: other, date: "2026-11-29")
+        # 持ち主の検証をすり抜けて入った行があっても、数に入れない
+        build(:daily_report_strategy, daily_report: others_report, strategy:, rating: 1).save!(validate: false)
+        create(:daily_report_strategy, daily_report: others_report, strategy: others_strategy, rating: 2)
+
+        get "/api/strategies", as: :json
+
+        expect(response.parsed_body.sole).to include("id" => strategy.id, "use_count" => 1, "average_rating" => 5.0)
       end
     end
   end

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { todayDate } from '../lib/dates'
+import { todayDate } from '@/shared/lib/dates'
 
 // 開いたままの画面で朝4時を過ぎても、画面に戻った時に今日を求め直す
 export function useToday(): string {

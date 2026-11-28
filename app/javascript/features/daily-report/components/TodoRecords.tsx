@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/app/routes'
 import { cn } from '@/shared/ui/cn'
-import { dayOfWeek, formatMonthDay } from '../lib/dates'
+import { dayOfWeek, formatMonthDay } from '@/shared/lib/dates'
 import type { DailyReportResult, TodoRecord } from '../lib/types'
 
 const RESULT_BADGES: Record<DailyReportResult, { label: string; className: string }> = {

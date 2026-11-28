@@ -1,4 +1,4 @@
-import { formatMonthDay } from './dates'
+import { formatMonthDay } from '@/shared/lib/dates'
 import { splitTodos } from './report'
 import type { DailyReport, DailyReportResult, TodoRecord } from './types'
 

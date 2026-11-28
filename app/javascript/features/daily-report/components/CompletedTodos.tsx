@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatMonthDay } from '../lib/dates'
+import { formatMonthDay } from '@/shared/lib/dates'
 import type { CompletedTodo } from '@/features/todo'
 
 type Props = {

@@ -2,7 +2,7 @@ import { Check } from 'lucide-react'
 import { FlashMessage } from '@/shared/flash/FlashMessage'
 import { Button } from '@/shared/ui/button'
 import { useSaveStatus } from '../hooks/useSaveStatus'
-import { formatSavedTime } from '../lib/dates'
+import { formatSavedTime } from '@/shared/lib/dates'
 
 type Props = {
   isCarrying: boolean

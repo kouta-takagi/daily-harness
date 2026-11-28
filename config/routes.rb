@@ -25,7 +25,10 @@ Rails.application.routes.draw do
     end
     resources :completed_todos, only: :index
     resources :strategies, only: %i[index show create update] do
-      resource :archive, only: :create, module: :strategies
+      scope module: :strategies do
+        resource :archive, only: :create
+        resource :usage, only: :show
+      end
     end
     resources :daily_reports, only: %i[index show update], param: :date do
       scope module: :daily_reports do

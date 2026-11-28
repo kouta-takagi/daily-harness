@@ -77,9 +77,22 @@ RSpec.describe "日報の API", type: :request do
           } ],
           "strategies" => [ {
             "id" => used.id, "rating" => 4, "impression" => "よかった",
-            "strategy" => { "id" => strategy.id, "name" => "カフェで作業する", "kind" => "charge", "archived_at" => nil }
+            "strategy" => { "id" => strategy.id, "name" => "カフェで作業する", "kind" => "charge", "archived_at" => nil, "use_count" => 1 }
           } ]
         )
+      end
+
+      it "戦略ごとに、評価がある日の数を、過去の感想の件数として返す" do
+        strategy = create(:strategy, user:)
+        create(:daily_report_strategy, daily_report: create(:daily_report, user:, date: "2026-11-20"), strategy:, rating: 3)
+        create(:daily_report_strategy, daily_report: create(:daily_report, user:, date: "2026-11-21"), strategy:, rating: nil)
+        create(:daily_report_strategy, daily_report: report, strategy:, rating: nil)
+        first_time = create(:daily_report_strategy, daily_report: report).strategy
+
+        get "/api/daily_reports/#{date}", as: :json
+
+        use_counts = response.parsed_body["strategies"].to_h { [ it["strategy"]["id"], it["strategy"]["use_count"] ] }
+        expect(use_counts).to eq(strategy.id => 1, first_time.id => 0)
       end
 
       it "項目は、ハイライト、その他の並びの順に返す" do
