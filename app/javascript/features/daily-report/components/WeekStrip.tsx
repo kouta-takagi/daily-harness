@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/shared/ui/cn'
 import { useDailyReportDates } from '../hooks/useDailyReport'
-import { addDays, dayOfMonth, dayOfWeek, formatMonthDay, weekOf } from '../lib/dates'
+import { addDays, dayOfMonth, dayOfWeek, formatMonthDay, weekOf } from '@/shared/lib/dates'
 
 type Props = {
   date: string

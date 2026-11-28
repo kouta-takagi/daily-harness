@@ -14,7 +14,7 @@ import {
   type ReportStrategyChanges,
   type ReportTodoChanges,
 } from '../lib/api'
-import { addDays } from '../lib/dates'
+import { addDays } from '@/shared/lib/dates'
 import { dailyReportKeys } from '../lib/queryKeys'
 import type { DailyReport } from '../lib/types'
 import { useSaveStatus } from './useSaveStatus'

@@ -3,7 +3,7 @@ import { RoutineBadge, TodoCreateDialog, useTodoGroups, useTodos, type Todo } fr
 import { extractErrorMessages } from '@/shared/api/client'
 import { FlashMessage } from '@/shared/flash/FlashMessage'
 import { useAddReportTodo } from '../hooks/useDailyReportMutations'
-import { formatMonthDay } from '../lib/dates'
+import { formatMonthDay } from '@/shared/lib/dates'
 import { pickableTodos } from '../lib/picker'
 import type { DailyReport } from '../lib/types'
 import { PickerEmpty, PickerHeading, PickerOption, PickerShell } from './PickerShell'
