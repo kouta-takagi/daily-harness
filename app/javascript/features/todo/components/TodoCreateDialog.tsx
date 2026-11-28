@@ -10,47 +10,61 @@ import { Input } from '@/shared/ui/input'
 import { Switch } from '@/shared/ui/switch'
 import { useCreateTodo } from '../hooks/useTodoMutations'
 import { TODO_NAME_MAX, todoFormSchema, type TodoFormValues } from '../lib/schema'
-import type { TodoGroup } from '../lib/types'
+import type { Todo, TodoGroup } from '../lib/types'
 import { TodoGroupSelect } from './TodoGroupSelect'
 
-type Props = {
+type FormProps = {
   groups: TodoGroup[]
   defaultGroupId: number
+  defaultName?: string
+  onCreated?: (todo: Todo) => void
 }
 
-export function TodoCreateDialog({ groups, defaultGroupId }: Props) {
-  const [open, setOpen] = useState(false)
+// 開く、閉じるを呼ぶ側が持つ時(日報の選ぶ一覧から開く時)は、ボタンを出さない
+type Props = FormProps & {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function TodoCreateDialog({ open: controlledOpen, onOpenChange, ...formProps }: Props) {
+  const [ownOpen, setOwnOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : ownOpen
+  const setOpen = controlled ? (onOpenChange ?? (() => {})) : setOwnOpen
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" className="min-h-11 rounded-[10px] px-[18px] font-bold">
-          ＋ やりたいことを登録
-        </Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button type="button" className="min-h-11 rounded-[10px] px-[18px] font-bold">
+            ＋ やりたいことを登録
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>やりたいことを登録</DialogTitle>
           <DialogDescription className="sr-only">名前とグループを選んで登録します</DialogDescription>
         </DialogHeader>
-        <TodoCreateForm groups={groups} defaultGroupId={defaultGroupId} onDone={() => setOpen(false)} />
+        <TodoCreateForm {...formProps} onDone={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   )
 }
 
 // 窓を開くたびに作り直し、初期値を入れ直す
-function TodoCreateForm({ groups, defaultGroupId, onDone }: Props & { onDone: () => void }) {
+function TodoCreateForm({ groups, defaultGroupId, defaultName = '', onCreated, onDone }: FormProps & { onDone: () => void }) {
   const createTodo = useCreateTodo()
   const form = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
-    defaultValues: { name: '', todo_group_id: String(defaultGroupId), routine: false },
+    defaultValues: { name: defaultName, todo_group_id: String(defaultGroupId), routine: false },
   })
 
   function onSubmit(values: TodoFormValues) {
     createTodo.mutate({ ...values, todo_group_id: Number(values.todo_group_id) }, {
-      onSuccess: () => {
+      onSuccess: (todo) => {
         toast.success('やりたいことを登録しました')
+        onCreated?.(todo)
         onDone()
       },
     })

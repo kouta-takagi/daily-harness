@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
+import { DailyReportPage } from '@/pages/DailyReportPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { StrategiesPage } from '@/pages/StrategiesPage'
@@ -19,6 +20,7 @@ export function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route path={ROUTES.home} element={<HomePage />} />
+            <Route path={ROUTE_PATTERNS.dailyReport} element={<DailyReportPage />} />
             <Route path={ROUTES.todos} element={<TodosPage />} />
             <Route path={ROUTE_PATTERNS.todo} element={<TodoPage />} />
             <Route path={ROUTES.strategies} element={<StrategiesPage />} />
