@@ -3,6 +3,7 @@ class Strategy < ApplicationRecord
   include Archivable
 
   belongs_to :user
+  has_many :daily_report_strategies, dependent: :restrict_with_exception
 
   # 表に無い値を例外にせず、検証の誤りとして返す
   enum :kind, { laser: 0, charge: 1 }, validate: { allow_nil: true }

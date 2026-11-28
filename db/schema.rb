@@ -10,7 +10,42 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_141651) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_100002) do
+  create_table "daily_report_strategies", force: :cascade do |t|
+    t.integer "daily_report_id", null: false
+    t.integer "strategy_id", null: false
+    t.integer "rating"
+    t.text "impression", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["daily_report_id", "strategy_id"], name: "idx_on_daily_report_id_strategy_id_bde5bbc4ac", unique: true
+    t.index ["strategy_id"], name: "index_daily_report_strategies_on_strategy_id"
+  end
+
+  create_table "daily_report_todos", force: :cascade do |t|
+    t.integer "daily_report_id", null: false
+    t.integer "todo_id", null: false
+    t.integer "kind", null: false
+    t.integer "position", null: false
+    t.integer "result"
+    t.string "memo", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["daily_report_id", "todo_id"], name: "index_daily_report_todos_on_daily_report_id_and_todo_id", unique: true
+    t.index ["daily_report_id"], name: "index_daily_report_todos_on_one_highlight", unique: true, where: "kind = 0"
+    t.index ["todo_id"], name: "index_daily_report_todos_on_todo_id"
+  end
+
+  create_table "daily_reports", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.date "date", null: false
+    t.text "diary", default: "", null: false
+    t.text "gratitude", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "date"], name: "index_daily_reports_on_user_id_and_date", unique: true
+  end
+
   create_table "strategies", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -51,6 +86,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_141651) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "daily_report_strategies", "daily_reports"
+  add_foreign_key "daily_report_strategies", "strategies"
+  add_foreign_key "daily_report_todos", "daily_reports"
+  add_foreign_key "daily_report_todos", "todos"
+  add_foreign_key "daily_reports", "users"
   add_foreign_key "strategies", "users"
   add_foreign_key "todo_groups", "users"
   add_foreign_key "todos", "todo_groups"

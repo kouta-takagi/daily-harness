@@ -24,3 +24,18 @@ strategies = {
 strategies.each do |kind, names|
   names.each { |name| user.strategies.find_or_create_by!(name:) { it.kind = kind } }
 end
+
+# 前の日の日報。「前回やらなかった」と「明日の計画を書く」を確かめるため
+today = (Time.current.in_time_zone("Asia/Tokyo") - 4.hours).to_date
+previous = user.daily_reports.find_or_create_by!(date: today - 1)
+if previous.daily_report_todos.none?
+  previous.add_todo!(todo_id: user.todos.find_by!(name: "日報アプリの要件定義を終える").id, kind: :highlight)
+  previous.add_todo!(todo_id: user.todos.find_by!(name: "英語の記事を1本読む").id, kind: :other)
+  previous.add_todo!(todo_id: user.todos.find_by!(name: "部屋を掃除する").id, kind: :other)
+  previous.daily_report_todos.highlight.sole.update!(result: :partial, memo: "grill は5回目まで進んだ")
+  previous.daily_report_todos.other.ordered.first.update!(result: :not_done)
+  previous.daily_report_todos.other.ordered.second.update!(result: :done, memo: "床だけやった")
+  previous.daily_report_strategies.create!(strategy: user.strategies.find_by!(name: "カフェで作業する"), rating: 4, impression: "コメダは電源あり")
+  previous.daily_report_strategies.create!(strategy: user.strategies.find_by!(name: "筋トレをする"))
+  previous.update!(diary: "午前はカフェで集中できた。", gratitude: "店員さんが電源のある席を教えてくれた。")
+end

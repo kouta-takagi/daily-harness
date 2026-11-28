@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :todo_groups, dependent: :restrict_with_exception
   has_many :todos, dependent: :restrict_with_exception
   has_many :strategies, dependent: :restrict_with_exception
+  has_many :daily_reports, dependent: :restrict_with_exception
 
   # どの作り方で作ったアカウントも、同じグループから始める
   after_create :create_first_todo_groups

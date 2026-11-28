@@ -1,4 +1,8 @@
+export { StrategyCreateDialog } from './components/StrategyCreateDialog'
 export { StrategyDetail } from './components/StrategyDetail'
+export { StrategyKindIcon } from './components/StrategyKindIcon'
 export { StrategyList } from './components/StrategyList'
 export { useStrategies } from './hooks/useStrategies'
 export { useStrategy } from './hooks/useStrategy'
+export { STRATEGY_KINDS, strategyKindLabel } from './lib/kinds'
+export type { Strategy, StrategyKind } from './lib/types'

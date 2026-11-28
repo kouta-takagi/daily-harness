@@ -23,6 +23,15 @@ Rails.application.routes.draw do
     resources :strategies, only: %i[index show create update] do
       resource :archive, only: :create, module: :strategies
     end
+    resources :daily_reports, only: %i[index show update], param: :date do
+      scope module: :daily_reports do
+        resources :todos, only: %i[create update destroy] do
+          resource :position, only: :update
+        end
+        resources :strategies, only: %i[create update destroy]
+        resource :next_day, only: :create
+      end
+    end
   end
 
   # API と Rails の仕組みの道以外の、HTML の GET は全部、画面の土台を返す(React の画面の URL を開き直せるようにする)。

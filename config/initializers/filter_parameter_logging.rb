@@ -6,3 +6,6 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# 日報に書く文(日記、感謝、メモ、感想)は個人の記録なので、リクエストのログに出さない
+Rails.application.config.filter_parameters += %i[diary gratitude memo impression]

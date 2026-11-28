@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { SignOutButton } from '@/features/account'
 import { cn } from '@/shared/ui/cn'
 import { ROUTES } from './routes'
@@ -35,10 +35,11 @@ function StrategiesIcon({ className }: { className?: string }) {
   )
 }
 
-type NavItem = { to: string; label: string; icon: (props: { className?: string }) => ReactNode; end: boolean }
+// 日報は、今日(/)と日付を指した日報(/daily_reports/…)のどちらでも選んだ状態にする
+type NavItem = { to: string; label: string; icon: (props: { className?: string }) => ReactNode; end: boolean; alsoActiveUnder?: string }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: ROUTES.home, label: '日報', icon: ReportIcon, end: true },
+  { to: ROUTES.home, label: '日報', icon: ReportIcon, end: true, alsoActiveUnder: '/daily_reports/' },
   { to: ROUTES.todos, label: 'やりたいこと', icon: TodosIcon, end: false },
   { to: ROUTES.strategies, label: '戦略', icon: StrategiesIcon, end: false },
 ]
@@ -58,12 +59,15 @@ function Logo() {
 }
 
 export function AppLayout() {
+  const { pathname } = useLocation()
+  const activeUnder = (prefix: string | undefined) => prefix !== undefined && pathname.startsWith(prefix)
+
   return (
     <div className="min-h-svh md:flex">
       <aside className="hidden w-[220px] shrink-0 flex-col gap-7 border-r bg-card px-4 py-6 md:sticky md:top-0 md:flex md:h-svh">
         <Logo />
         <nav aria-label="メイン" className="flex flex-col gap-0.5">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          {NAV_ITEMS.map(({ to, label, icon: Icon, end, alsoActiveUnder }) => (
             <NavLink
               key={to}
               to={to}
@@ -71,13 +75,13 @@ export function AppLayout() {
               className={({ isActive }) =>
                 cn(
                   'flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm no-underline',
-                  isActive ? 'bg-accent font-bold text-foreground' : 'text-muted-foreground hover:bg-background',
+                  (isActive || activeUnder(alsoActiveUnder)) ? 'bg-accent font-bold text-foreground' : 'text-muted-foreground hover:bg-background',
                 )
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon className={cn('size-[18px]', isActive ? 'stroke-link' : 'stroke-muted-foreground')} />
+                  <Icon className={cn('size-[18px]', (isActive || activeUnder(alsoActiveUnder)) ? 'stroke-link' : 'stroke-muted-foreground')} />
                   {label}
                 </>
               )}
@@ -102,7 +106,7 @@ export function AppLayout() {
         aria-label="メイン"
         className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        {NAV_ITEMS.map(({ to, label, icon: Icon, end, alsoActiveUnder }) => (
           <NavLink
             key={to}
             to={to}
@@ -110,13 +114,13 @@ export function AppLayout() {
             className={({ isActive }) =>
               cn(
                 'flex h-16 flex-col items-center justify-center gap-1 text-[11px] no-underline',
-                isActive ? 'font-bold text-foreground' : 'text-muted-foreground',
+                (isActive || activeUnder(alsoActiveUnder)) ? 'font-bold text-foreground' : 'text-muted-foreground',
               )
             }
           >
             {({ isActive }) => (
               <>
-                <Icon className={cn('size-[22px]', isActive ? 'stroke-link' : 'stroke-muted-foreground')} />
+                <Icon className={cn('size-[22px]', (isActive || activeUnder(alsoActiveUnder)) ? 'stroke-link' : 'stroke-muted-foreground')} />
                 {label}
               </>
             )}

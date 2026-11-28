@@ -9,42 +9,61 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/shared/ui/input'
 import { useCreateStrategy } from '../hooks/useStrategyMutations'
 import { STRATEGY_NAME_MAX, strategyFormSchema, type StrategyFormInput, type StrategyFormValues } from '../lib/schema'
+import type { StrategyKind, StrategyWithMemo } from '../lib/types'
 import { StrategyKindPicker } from './StrategyKindPicker'
 
-export function StrategyCreateDialog() {
-  const [open, setOpen] = useState(false)
+type FormProps = {
+  defaultName?: string
+  defaultKind?: StrategyKind
+  onCreated?: (strategy: StrategyWithMemo) => void
+}
+
+// 開く、閉じるを呼ぶ側が持つ時(日報の選ぶ一覧から開く時)は、ボタンを出さない
+type Props = FormProps & {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function StrategyCreateDialog({ open: controlledOpen, onOpenChange, ...formProps }: Props) {
+  const [ownOpen, setOwnOpen] = useState(false)
+  const controlled = controlledOpen !== undefined
+  const open = controlled ? controlledOpen : ownOpen
+  const setOpen = controlled ? (onOpenChange ?? (() => {})) : setOwnOpen
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button type="button" className="min-h-11 rounded-[10px] px-[18px] font-bold">
-          ＋ 戦略を登録
-        </Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button type="button" className="min-h-11 rounded-[10px] px-[18px] font-bold">
+            ＋ 戦略を登録
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>戦略を登録</DialogTitle>
           <DialogDescription className="sr-only">名前を入力し、種類を選んで登録します</DialogDescription>
         </DialogHeader>
-        <StrategyCreateForm onDone={() => setOpen(false)} />
+        <StrategyCreateForm {...formProps} onDone={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   )
 }
 
 // 窓を開くたびに作り直し、初期値を入れ直す
-function StrategyCreateForm({ onDone }: { onDone: () => void }) {
+function StrategyCreateForm({ defaultName = '', defaultKind, onCreated, onDone }: FormProps & { onDone: () => void }) {
   const createStrategy = useCreateStrategy()
   const kindLabelId = useId()
   const form = useForm<StrategyFormInput, unknown, StrategyFormValues>({
     resolver: zodResolver(strategyFormSchema),
-    defaultValues: { name: '', kind: '' },
+    defaultValues: { name: defaultName, kind: defaultKind ?? '' },
   })
 
   function onSubmit(values: StrategyFormValues) {
     createStrategy.mutate(values, {
-      onSuccess: () => {
+      onSuccess: (strategy) => {
         toast.success('戦略を登録しました')
+        onCreated?.(strategy)
         onDone()
       },
     })

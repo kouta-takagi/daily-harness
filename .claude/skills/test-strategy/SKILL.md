@@ -107,7 +107,7 @@ end
   2. 2つ以上の画面で使う共通の部品(`shared/`)
   3. 誤ると記録が消える、取り消せない操作
 - 当たらない、1つの画面の見た目、フォームの並び、画面の移り変わりは書かない。壊れたら直す
-- API は、部品のテストでは `vi.mock` で差し替える。サーバーとの食い違いは request spec と Playwright の動作確認で見る
-- 画面を通しで確かめるのは、Playwright を手で動かす動作確認(`development-workflow`)。自動の E2E のテストは書かない
+- API は、部品のテストでは `vi.mock` で差し替える。サーバーとの食い違いは request spec と内蔵ブラウザでの動作確認で見る
+- 画面を通しで確かめるのは、Claude デスクトップの内蔵ブラウザを動かす動作確認(`development-workflow`)。自動の E2E のテストは書かない
 - 道具: vitest、@testing-library/react、@testing-library/jest-dom、jsdom
 - 回すコマンド: `docker compose exec web npm test`

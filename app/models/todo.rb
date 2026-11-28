@@ -1,6 +1,7 @@
 # やりたいこと1件
 class Todo < ApplicationRecord
   include Archivable
+  include Completable
 
   belongs_to :user
   belongs_to :todo_group
