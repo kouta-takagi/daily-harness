@@ -45,7 +45,7 @@ export function TodoList({ todos, groups }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-b">
-        <div role="tablist" aria-label="グループ" className="mr-auto flex gap-5 overflow-x-auto">
+        <div role="tablist" aria-label="グループ" className="mr-auto flex gap-5 overflow-x-auto [scrollbar-width:none]">
           {tabs.map((tab) => {
             const selected = tab.value === filter
             return (
