@@ -13,6 +13,15 @@ Rails.application.routes.draw do
     end
   end
 
+  namespace :api, defaults: { format: :json } do
+    resources :todo_groups, only: %i[index create update] do
+      resource :paste, only: :create, module: :todo_groups
+    end
+    resources :todos, only: %i[index show create update] do
+      resource :archive, only: :create, module: :todos
+    end
+  end
+
   # API と Rails の仕組みの道以外の、HTML の GET は全部、画面の土台を返す(React の画面の URL を開き直せるようにする)。
   # 末尾の / まで含めて比べ、/apiary のような画面の URL を外さないようにする
   spa_excluded = ->(path) { %w[/api/ /rails/].any? { |prefix| path.start_with?(prefix) } }
