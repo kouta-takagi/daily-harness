@@ -63,7 +63,11 @@ function GroupNameField({ group }: { group: TodoGroup }) {
     }
     setError(null)
     setDraft(result.data)
-    if (result.data !== group.name) updateGroup.mutate({ id: group.id, name: result.data }, { onError: () => setDraft(group.name) })
+    if (result.data === group.name) return
+    updateGroup.mutate(
+      { id: group.id, name: result.data },
+      { onSuccess: () => toast.success('グループの名前を変えました'), onError: () => setDraft(group.name) },
+    )
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
