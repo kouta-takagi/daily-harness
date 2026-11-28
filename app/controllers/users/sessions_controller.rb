@@ -14,7 +14,8 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   def create
-    user = warden.authenticate(auth_options)
+    # 覚えた Cookie で別のアカウントに入らないよう、打ったメールアドレスとパスワードだけで確かめる
+    user = warden.authenticate(:database_authenticatable, auth_options)
 
     if user
       sign_in(resource_name, user)

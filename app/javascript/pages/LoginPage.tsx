@@ -6,7 +6,7 @@ export function LoginPage() {
       <div className="flex w-full max-w-sm flex-col gap-8">
         <div className="flex items-center justify-center gap-2.5">
           <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--highlight)" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="stroke-highlight" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d="M5 19L19 5" />
               <path d="M9 19h10" />
             </svg>

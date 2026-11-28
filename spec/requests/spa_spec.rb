@@ -52,6 +52,12 @@ RSpec.describe "画面の土台", type: :request do
   context "未ログインのとき" do
     before { sign_out user }
 
+    it "JSON で求めると、401 を返す" do
+      get "/", as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
     it "画面を開くと、ログインの画面へ移す" do
       get "/wants/1"
 

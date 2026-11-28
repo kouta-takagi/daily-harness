@@ -48,6 +48,22 @@ RSpec.describe "ログインの API", type: :request do
       end
     end
 
+    context "別のアカウントの覚えた Cookie が残っているとき" do
+      let(:other) { create(:user, email: "other@example.com") }
+
+      before do
+        sign_in_with(email: other.email, password: other.password)
+        cookies.delete("_daily_harness_session")
+      end
+
+      it "打ったメールアドレスのアカウントでログインする" do
+        sign_in_with(email: user.email, password: "correct-horse-battery")
+        get "/"
+
+        expect(controller.current_user).to eq(user)
+      end
+    end
+
     context "ログインしているとき" do
       before { sign_in user }
 

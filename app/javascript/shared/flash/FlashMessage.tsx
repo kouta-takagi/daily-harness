@@ -13,8 +13,8 @@ export function FlashMessage({ messages, onClose }: Props) {
       className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive-background px-4 py-3 text-sm text-destructive"
     >
       <ul className="flex-1 space-y-1">
-        {messages.map((message) => (
-          <li key={message}>{message}</li>
+        {messages.map((message, index) => (
+          <li key={`${index}-${message}`}>{message}</li>
         ))}
       </ul>
       {onClose && (
