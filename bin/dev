@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+set -e
+
+# Gemfile.lock と package-lock.json が変わったときに入れ直す。ボリュームに残った古い依存で動かないようにする
+bundle check > /dev/null || bundle install
+
+SENTINEL=node_modules/.install_sentinel
+if [ ! -f "$SENTINEL" ] || [ package-lock.json -nt "$SENTINEL" ]; then
+  npm ci
+  touch "$SENTINEL"
+fi
+
+exec bundle exec foreman start -f Procfile.dev "$@"

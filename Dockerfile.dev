@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1
+
+# 手元の開発用。本番は Dockerfile(#4 で Fly.io 用に直す)
+FROM ruby:4.0.10-slim
+
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential \
+      libyaml-dev \
+      sqlite3 \
+      git \
+      curl \
+      ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Node は公式のイメージから写す。Debian の npm は依存の解決で落ちることがあるため
+COPY --from=node:24.22.3-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24.22.3-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
+    ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+WORKDIR /app
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+EXPOSE 3000
