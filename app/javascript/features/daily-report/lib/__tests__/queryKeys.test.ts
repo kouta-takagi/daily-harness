@@ -15,4 +15,11 @@ describe('dailyReportKeys', () => {
   it('日付ごとに別のキーになる', () => {
     expect(dailyReportKeys.detail('2026-11-28')).not.toEqual(dailyReportKeys.detail('2026-11-29'))
   })
+
+  it('やりたいことの日報での記録は、all の下で、週の帯と日報の詳細に重ならず、やりたいことごとに分かれる', () => {
+    expect(dailyReportKeys.todoRecords(1).slice(0, 1)).toEqual(dailyReportKeys.all)
+    expect(dailyReportKeys.todoRecords(1).slice(0, 2)).not.toEqual(dailyReportKeys.lists())
+    expect(dailyReportKeys.todoRecords(1).slice(0, 2)).not.toEqual(dailyReportKeys.details())
+    expect(dailyReportKeys.todoRecords(1)).not.toEqual(dailyReportKeys.todoRecords(2))
+  })
 })

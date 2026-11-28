@@ -33,3 +33,15 @@ export type DailyReport = {
 export type DailyReportDate = {
   date: string
 }
+
+// やりたいことの詳細に出す、日報での記録の1行
+export type TodoRecord = {
+  id: number
+  date: string
+  result: DailyReportResult | null
+  memo: string
+}
+
+export type CompletedTodo = Todo & {
+  done_on: string
+}
