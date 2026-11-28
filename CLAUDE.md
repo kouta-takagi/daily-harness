@@ -9,6 +9,7 @@
 子 issue(#2 から順に)を1つずつ片付ける。取りかかる時に `design-process` skill で詳細を詰める。
 
 - 技術: Rails ＋ React(TypeScript、vite_rails)、SQLite、Fly.io、Devise
+- 手元は Docker Compose で動かす。GitHub Actions は回さず、PR の前に手元で `bin/ci` を回す
 - 画面のモック(2版目): https://claude.ai/artifact/EGXEt1zY2JDfmp65dzpTkt
 
 ## skill の使い分け
@@ -17,6 +18,9 @@
 |---|---|
 | 要件定義、データの形や保存先、ログインや同期の設計 | `design-process` |
 | commit、push、PR、レビュー対応 | `development-workflow` |
+| Ruby と Rails のコードを書く | `rails-coding-philosophy` |
+| 画面(React)のコードを書く | `frontend-conventions` |
+| migration と `docs/database-design.md` を書く | `migration-workflow` |
 | テストを書く | `test-strategy` |
 | 残る日本語(issue、PR、docs、commit message)を書く | `japanese-writing` |
 | コードのコメントを書く | `comment-quality` |

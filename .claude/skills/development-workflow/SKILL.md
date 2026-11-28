@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: Use when about to commit code, push, open or update a PR, write a PR body, respond to PR review comments, or run /code-review:code-review in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run /self-review and /security-review), branch strategy, Definition of Done, remote-mutation rules, PR body structure, and review-response format. Never commit or open a PR without consulting this skill.
+description: Use when about to commit code, push, open or update a PR, write a PR body, respond to PR review comments, or run /code-review:code-review in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run rails-simplifier, /self-review and /security-review), the local bin/ci gate before every PR (no GitHub Actions), branch strategy, Definition of Done, remote-mutation rules, PR body structure, and review-response format. Never commit or open a PR without consulting this skill.
 ---
 
 # 開発ワークフロー
@@ -8,7 +8,8 @@ description: Use when about to commit code, push, open or update a PR, write a P
 commit / push / PR 作成と編集 / レビュー対応 / `/code-review:code-review` 実行時のルール集。
 別のプロジェクトの運用を、個人開発向けに移植したもの。
 
-> 技術スタックが決まったら、「commit の前(毎回)」の lint と test のコマンドを書き足す。
+手元は Docker Compose で動かす。Rails と npm のコマンドは `docker compose exec web ...` で打つ(`docker compose up` で web を起動しておく)。
+GitHub Actions は回さない。merge の前の確かめは、手元の `bin/ci` だけにする。
 
 ## ブランチ
 
@@ -29,8 +30,8 @@ commit / push / PR 作成と編集 / レビュー対応 / `/code-review:code-rev
 | 時点 | 回すもの |
 |---|---|
 | commit の前(毎回) | lint、test(関連するテスト) |
-| PR を作る直前(1回) | 下の「品質の手順」(PR の中身で、回す段が決まる) |
-| PR を出した後の修正 | 大きい修正のときだけ、push の前に「品質の手順」をもう一度(下の線引き) |
+| PR を作る直前(1回) | 下の「品質の手順」(PR の中身で、回す段が決まる)と、最後に `bin/ci` |
+| PR を出した後の修正 | 大きい修正のときだけ、push の前に「品質の手順」と `bin/ci` をもう一度(下の線引き) |
 
 PR を作る前の commit では、品質の手順を回さずに commit を積んでよい。
 品質の手順は、実装が全部終わった後に、PR に入る変更全体に対して回す。
@@ -46,8 +47,12 @@ PR を出した後の修正で、次のどれかに当たるときは、push の
 
 ### commit の前(毎回)
 
-1. **lint**: (スタック決定後に書く)
-2. **test**(関連するテスト): (スタック決定後に書く)
+1. **lint**
+   - Ruby を変えたとき: `docker compose exec web bin/rubocop`
+   - 画面を変えたとき: `docker compose exec web npm run lint` と `docker compose exec web npm run typecheck`。型の検査はこのコマンドで回す(中身は `tsc -b` で、テストのファイルも見る。`npx tsc --noEmit` で代えると、テストの型の誤りを見落とす)
+2. **test**(関連するテスト)
+   - Ruby を変えたとき: `docker compose exec web bin/rspec <関係する spec のパス>`
+   - 画面を変えたとき: `docker compose exec web npm test`
 3. **stage の中身**: `git add` の後、commit の直前に `git diff --cached --name-status` を打ち、この commit に入れるファイルだけが並んでいるかを見る。前に `git mv`、`git rm` したファイル(`R`、`D`)が残っていれば、それを入れる commit まで外しておく
 
 ### 品質の手順(PR を作る直前と、PR を出した後の大きい修正の push 前)
@@ -56,19 +61,21 @@ PR の中身で、回す手順を2段に分ける。
 
 | PR の中身 | 回す手順(下の番号) |
 |---|---|
-| データの形、保存先、ログイン、同期、外部 API の呼び出し、個人情報の扱いのどれかに触る | 全部(1〜5) |
-| それ以外(画面を足す、見た目、文言など) | 1、4、5。2〜3 は回さない |
+| データの形、保存先、ログイン、同期、外部 API の呼び出し、個人情報の扱いのどれかに触る | 全部(1〜6) |
+| それ以外(画面を足す、見た目、文言など) | 1、5、6。2〜4 は回さない |
 
 迷うときは全部を回す。どちらの段にしたかを、PR 本文の「レビュー」に書く。
 
 1. **`/code-review`**: バグ検出と品質クリーンアップのレビュー。Skill ツールから起動する(下記)。effort は付けず、デフォルトで回す(メインセッションが Fable のときだけ `orchestration` に従う)
    - 差分が大きい PR(目安は 1,500 行)は、領域ごとに分けて回す。1回に見る差分が大きいと、AI のレビューが粗くなるため
-2. **`/self-review`**(重い段): このリポジトリ固有の観点のセルフレビュー。`/code-review` とは観点が違う別物で、代替にならない
-3. **`/security-review`**(重い段): ブランチの変更全体のセキュリティのレビュー。Skill ツールから起動する(下記)
-4. 指摘を直したら、lint と test をもう一度回してから commit する
-5. **動作確認**: 品質の手順で直し終えた最後に、実際に動かして確かめる(直す前に確かめると、直した後にやり直しになるため)
-   - 画面を変えたとき: Playwright でブラウザから主要な流れ(golden path)を操作する。主要な流れの画面を撮り、同じ流れを録画もして、`docs/local/pr-images/<PR番号>/` に保存し、PR の本文に載せる(下の「PR に画像と録画を載せる」)。撮った画像は、見た目の崩れも見る
-   - 画像と録画に作業者の本物の記録を写さない。seed や作り物のデータで撮る
+2. **`rails-simplifier:simplify` agent**(重い段、Ruby を変えたときだけ): 37signals の書き方から外れた所(Service Object、肥大した controller、boolean の状態の列、`Time.now`、N+1)を見つけて直す(`rails-coding-philosophy`)
+3. **`/self-review`**(重い段): このリポジトリ固有の観点のセルフレビュー。`/code-review` とは観点が違う別物で、代替にならない
+4. **`/security-review`**(重い段): ブランチの変更全体のセキュリティのレビュー。Skill ツールから起動する(下記)
+5. 指摘を直したら、lint と test をもう一度回してから commit する
+6. **動作確認**: 品質の手順で直し終えた最後に、実際に動かして確かめる(直す前に確かめると、直した後にやり直しになるため)
+   - 画面を変えたとき: Playwright でブラウザから主要な流れ(golden path)を操作し、画面を撮って見た目の崩れも見る(撮った画像は確かめに使えば足り、PR に載せるかは任意。下の「PR に画像を載せる」)
+   - 録画は撮らない(個人開発なので、画像と動作確認で足りる。2026-11-28 作業者が決定)
+   - 画像に作業者の本物の記録を写さない。seed や作り物のデータで撮る
    - 画面の無い変更のとき: 手元でコマンドを実際に流し、結果を確かめる
    - 途中で軽く動くかを確かめるスモークテストは、品質の手順の前でも、いつでもしてよい
 
@@ -100,6 +107,12 @@ PR の作成まで任されているときは、Claude が基準で決めて直�
 
 - 定義外の理由でスキップした場合(例: markdown だけの変更で lint / test / security をスキップ)は、commit message または報告で**理由付きで明示**する
 - **skill の手動代替は完全禁止**: `/code-review` などの skill を呼ばずに、Claude が自前で「バグレビュー」「DRY 化レビュー」「効率化提案」を行わない
+
+### `bin/ci`(PR を作る直前と、PR を出した後の大きい修正の push 前)
+
+品質の手順を終えたら、最後に `docker compose exec web bin/ci` を回し、全部が通ってから PR を作る(push する)。
+`bin/ci` には、lint、型の検査、RSpec、vitest、セキュリティの確かめがまとまっている(中身は `config/ci.rb`。何を入れるかは #3 で決める)。
+GitHub Actions が無いので、ここで落ちたものは誰も止めない。通らないまま PR を出さない。
 
 ## 設計の後、PR の作成まで任されたとき
 
@@ -141,8 +154,8 @@ push するときはブランチ名を明示する(`git push -u origin <ブラ�
 
 - 実装＋ローカルでの主要な流れ(golden path)の手動確認
 - lint と test が通る
+- `bin/ci` が通る(PR を作る直前)
 - PR を作る直前の品質の手順を実施済み
-- 画面を変えた PR は、画像と録画を `gh pr edit --attach` で本文に載せた(手順は「PR に画像と録画を載せる」)
 - issue の完了条件を1つずつ照らし、満たしたものに issue の本文でチェックを付けた
 - マイグレーションがあれば reversible
 - 関連 docs 更新済み
@@ -161,44 +174,22 @@ push するときはブランチ名を明示する(`git push -u origin <ブラ�
      - 画面の無い変更のとき: ターミナルで打つコマンドと、期待する出力
      - 書いたコマンドは、PR に載せる前に Claude が手元で打ち、書いたとおりの結果になることを確かめる
   3a. **Claude が確かめたこと**: Claude が品質の手順の最後に行った動作確認の結果
-  3b. **画像と録画**(画面を変えたとき)
+  3b. **画像**(画面を変えたときで、載せると分かりやすいとき。任意)
+  3c. **レビュー**: 品質の手順で回した段(全部か、軽い段か)と、`bin/ci` の結果
   4. **関連 issue リンク**: `closes #N` / `refs #N`
   5. **Claude が判断したこと**(PR の作成まで任されたとき)
   6. **直さなかった指摘**: 2つに分ける
      - **判断が要る物**: 基準で直す側に当たるのに、直さなかった物。本文にそのまま書く。無ければ「無し」と書く
      - **それ以外**: 好みの違い、一時的なコスト、別の issue で扱う物。`<details>` で折りたたむ
 
-### PR に画像と録画を載せる
+### PR に画像を載せる
 
-画像と録画は `gh` の `--attach` で GitHub に上げ、本文に埋め込む(`gh pr edit --help` に `--attach` が無ければ、作業者に `brew upgrade gh` を頼んで止まる)。
+載せるのは任意。載せるときは、`gh` の `--attach` で GitHub に上げ、本文に埋め込む(`gh pr edit --help` に `--attach` が無ければ、作業者に `brew upgrade gh` を頼んで止まる)。
+画像は `docs/local/pr-images/<PR番号>/` に置く。
 
 1. 本文の載せたい所に、手元の画像のパスで書く。例: `![手順3: 保存した後の一覧](docs/local/pr-images/12/03-saved.png)`
 2. リポジトリの直下で `gh pr edit <N> --attach <パス>` を打つ(`--attach` を重ねる)。`--body` や `--body-file` は付けない。付けなければ今の本文が残り、本文の中の同じパスだけが、上げた画像の URL に置き換わる
 3. `gh pr view <N> --json body` で、手元のパスが残っていないか(URL に置き換わったか)を確かめる
-
-#### 録画の撮り方
-
-主要な流れを、1つの流れにつき1本撮る。
-Playwright MCP の `browser_run_code_unsafe` で、録画を付けた別のコンテキストを開き、その中で操作する。
-
-```js
-async (page) => {
-  const ctx = await page.context().browser().newContext({
-    recordVideo: { dir: "docs/local/pr-images/<PR番号>/video", size: { width: 1280, height: 800 } },
-    viewport: { width: 1280, height: 800 },
-  });
-  const p = await ctx.newPage();
-  // ここで流れを操作する。人が追えるよう、操作の間に p.waitForTimeout(800) ほど待つ
-  const video = p.video();
-  await ctx.close();
-  return await video.path();
-}
-```
-
-- 撮った後、`ls -la` でファイルがあり、0 バイトでないことを確かめてから「撮れた」と言う。`video.path()` は、録画に失敗してもパスを返す
-- ファイルができないときは、Playwright MCP の版に合う ffmpeg が無い。MCP の Playwright の版を調べ(`grep '"version"' ~/.npm/_npx/*/node_modules/playwright-core/package.json`)、作業者に `npx playwright@<その版> install ffmpeg` を打ってもらう
-- 1本は1つの流れに絞り、30秒ほどに収める(GitHub に上げられる大きさに上限があるため)
-- 本文には画像と同じく `![名前](パス)` の形で書いて `--attach` で上げる。上げた後に本文を取り直し、リンクの形になっていたら、録画の行を「URL だけの行」(前後を空行にし、箇条書きの中に入れない)に直す
 
 ### PR 本文の更新は全文置換しない
 
