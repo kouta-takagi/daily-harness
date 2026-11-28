@@ -14,4 +14,13 @@ class Strategy < ApplicationRecord
   validates :name, presence: true, length: { maximum: 100 }
   validates :kind, presence: { message: :required }
   validates :memo, length: { maximum: 10_000 }
+
+  def usage
+    Strategy::Usage.index_by_strategy([ self ])[id]
+  end
+
+  # 評価がある日の記録を、新しい順に
+  def used_records
+    daily_report_strategies.used.preload(:daily_report).order(DailyReport.arel_table[:date].desc)
+  end
 end
