@@ -1,5 +1,5 @@
 import { apiClient } from '@/shared/api/client'
-import type { DailyReport, DailyReportDate, DailyReportResult } from './types'
+import type { DailyReport, DailyReportDate, DailyReportResult, TodoRecord } from './types'
 
 const base = (date: string) => `/api/daily_reports/${date}`
 
@@ -30,3 +30,5 @@ export const removeReportStrategy = (date: string, id: number) =>
   apiClient.delete<DailyReport>(`${base(date)}/strategies/${id}`)
 
 export const carryStrategiesOver = (date: string) => apiClient.post<DailyReport>(`${base(date)}/next_day`)
+
+export const fetchTodoRecords = (todoId: number) => apiClient.get<TodoRecord[]>(`/api/todos/${todoId}/daily_report_todos`)
