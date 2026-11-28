@@ -1,0 +1,32 @@
+# name: は書かない。プロジェクト名がフォルダ名になり、ボリュームが worktree ごとに分かれる
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    # PID 1 を foreman にしない。docker compose exec で走らせたコマンドの孤児プロセスの終了を拾って、全部を止めてしまうため
+    init: true
+    # サービスは web だけなので、プロジェクトごとのネットワークを作らない。
+    # worktree ごとにネットワークを作ると、Docker が割り当てるアドレスの枠を使い切って起動できなくなるため
+    network_mode: bridge
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+      # Linux 用に入れた依存を、手元(macOS)の node_modules と混ぜない
+      - node_modules:/app/node_modules
+      # SQLite の DB(development と test)
+      - storage:/app/storage
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3000"
+      # Vite の開発サーバー。ブラウザが書き換えの知らせ(WebSocket)を直接受け取るので、手元とコンテナで同じ番号にする
+      - "127.0.0.1:${VITE_RUBY_PORT:-3136}:${VITE_RUBY_PORT:-3136}"
+    environment:
+      VITE_RUBY_PORT: ${VITE_RUBY_PORT:-3136}
+    stdin_open: true
+    tty: true
+    command: bash -c "rm -f tmp/pids/server.pid && bin/dev"
+
+volumes:
+  bundle_cache:
+  node_modules:
+  storage:

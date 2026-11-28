@@ -1,11 +1,11 @@
 ---
 name: development-workflow
-description: Use when about to commit code, push, open or update a PR, write a PR body, respond to PR review comments, or run /code-review:code-review in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run rails-simplifier, /self-review and /security-review), the local bin/ci gate before every PR (no GitHub Actions), branch strategy, Definition of Done, remote-mutation rules, PR body structure, and review-response format. Never commit or open a PR without consulting this skill.
+description: Use when about to commit code, push, open or update a PR, write a PR body, or respond to PR review comments in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run rails-simplifier, /self-review and /security-review), the local bin/ci gate before every PR (no GitHub Actions), branch strategy, Definition of Done, remote-mutation rules, PR body structure, and review-response format. Never commit or open a PR without consulting this skill.
 ---
 
 # 開発ワークフロー
 
-commit / push / PR 作成と編集 / レビュー対応 / `/code-review:code-review` 実行時のルール集。
+commit / push / PR 作成と編集 / レビュー対応のルール集。
 別のプロジェクトの運用を、個人開発向けに移植したもの。
 
 手元は Docker Compose で動かす。Rails と npm のコマンドは `docker compose exec web ...` で打つ(`docker compose up` で web を起動しておく)。
@@ -215,9 +215,3 @@ PR 本文は GitHub の画面で直接推敲されることがある。全文置
 ```
 
 「修正しました。」だけの返信は書かない。
-
-## plugin `/code-review:code-review` の動作デフォルト
-
-1. **PR への自動投稿禁止**: `gh pr comment` / `gh pr review --comment` 等で PR に書き込まない。結果は会話にのみ出す。投稿は明示指示があるときだけ
-2. **信頼度 80 未満の切り捨ては許容**: 公式 plugin のデフォルトに従う
-3. **信頼度スコアは必ず表示**: 残った各 finding に公式 rubric のスコアを付けて出す

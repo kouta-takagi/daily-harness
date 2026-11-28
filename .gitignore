@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+/config/master.key
+/config/credentials/*.key
 
 # 手元だけの作業ファイル(grill、goal、PR の画像)
 docs/local/
@@ -18,3 +20,22 @@ docs/local/
 
 # 手元だけの指示
 CLAUDE.local.md
+
+# Rails
+/.bundle
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+/tmp/storage/*
+!/tmp/storage/.keep
+/storage/*
+!/storage/.keep
+/public/assets
+
+# Vite と npm
+node_modules/
+/public/vite*
+*.tsbuildinfo

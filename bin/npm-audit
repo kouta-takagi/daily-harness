@@ -1,0 +1,76 @@
+#!/usr/bin/env ruby
+# npm の依存の脆弱性を調べる。npm audit には bundler-audit の ignore に当たる仕組みが無いため、
+# 結果（JSON）を読み、config/npm-audit.yml で許容したもの以外があれば失敗させる。
+require "json"
+require "yaml"
+
+# 脆弱性の詳細は puts、最後のまとめは abort で出すが、この 2 つは書き出す先が別で、
+# そのままだと画面に並ぶ順が入れ替わる。上から順に読めるよう、ためずにすぐ書き出す。
+$stdout.sync = true
+
+CONFIG_PATH = "config/npm-audit.yml"
+# 失敗させる深刻度。npm audit --audit-level=moderate と同じ範囲にする。
+FAIL_SEVERITIES = %w[moderate high critical].freeze
+# 失敗させない深刻度。どちらの一覧にも無い値が来たら、見落とさないよう止める。
+PASS_SEVERITIES = %w[info low].freeze
+
+# npm audit は脆弱性が 1 件でもあると 1 を返すので、終了コードでは成否を判断しない。
+# ただし npm が脆弱性の情報を取りに行けなかったときも JSON は返り、その中に vulnerabilities が無い。
+# 0 件として扱うと見落とすうえ「除外を外せます」と誤って知らせるため、vulnerabilities が読めることまで確かめる。
+output = `npm audit --json`
+begin
+  report = JSON.parse(output)
+rescue JSON::ParserError
+  report = nil
+end
+unless report.is_a?(Hash) && report["vulnerabilities"].is_a?(Hash)
+  puts output
+  abort "npm audit の結果を読めませんでした"
+end
+
+# 除外を 1 件も置かない状態（修正版が出て全部外したとき）もあるので、中身が無いファイルは除外なしとして扱う。
+# 書き方を間違えたときは、黙って「除外なし」にせず止める（許容したつもりのものが通らなくなるのを気づけるように）。
+config = YAML.load_file(CONFIG_PATH)
+ignored = config.is_a?(Hash) ? (config["ignore"] || []) : []
+abort "#{CONFIG_PATH} の ignore は一覧で書いてください" unless ignored.is_a?(Array)
+
+# 1 件の脆弱性が依存の連鎖で複数のパッケージに広がるため、同じ advisory が何度も出てくる。
+# via がオブジェクトのものが元の報告で、文字列のものは「このパッケージ経由」という印のため数えない。
+# source は npm が advisory ごとに振る番号で、重複を外すのに使う。
+all_advisories = report["vulnerabilities"].values.flat_map { |vulnerability|
+  vulnerability.fetch("via", []).grep(Hash)
+}.uniq { |advisory| advisory["source"] }
+
+unknown = all_advisories.reject { |advisory| (FAIL_SEVERITIES + PASS_SEVERITIES).include?(advisory["severity"]) }
+unless unknown.empty?
+  unknown.each { |advisory| puts "知らない深刻度: #{advisory['severity'].inspect} #{advisory['name']}" }
+  abort "深刻度を判断できない脆弱性があります。#{$PROGRAM_NAME} の一覧を見直してください"
+end
+
+advisories = all_advisories.select { |advisory| FAIL_SEVERITIES.include?(advisory["severity"]) }
+
+# url の末尾が GitHub の advisory の ID（例: https://github.com/advisories/GHSA-xxxx-xxxx-xxxx）。
+identifier = ->(advisory) { advisory["url"].to_s.split("/").last }
+
+allowed, blocking = advisories.partition { |advisory| ignored.include?(identifier.call(advisory)) }
+
+allowed.each do |advisory|
+  puts "許容: #{identifier.call(advisory)} #{advisory['name']} (#{advisory['severity']}) #{advisory['title']}"
+end
+
+# 検出されなくなった除外は、修正版が出たか依存が変わった合図。外せるように知らせる。
+# 深刻度が下がっただけのものを「外せます」と言わないよう、絞り込む前の全件と比べる。
+stale = ignored - all_advisories.map { |advisory| identifier.call(advisory) }
+stale.each { |id| puts "検出されなくなった除外: #{id}（#{CONFIG_PATH} から外せます）" }
+
+if blocking.empty?
+  puts "脆弱性はありません（許容 #{allowed.size} 件）"
+  exit 0
+end
+
+blocking.each do |advisory|
+  puts "#{advisory['severity']}: #{advisory['name']} #{advisory['range']} #{identifier.call(advisory)}"
+  puts "  #{advisory['title']}"
+  puts "  #{advisory['url']}"
+end
+abort "脆弱性が #{blocking.size} 件あります。バージョンを上げて直してください"

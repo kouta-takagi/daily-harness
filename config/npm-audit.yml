@@ -1,0 +1,2 @@
+# 許す脆弱性を、GitHub の advisory の ID(GHSA-xxxx-xxxx-xxxx)で1件ずつ、理由と一緒に書く(config/ci.rb のコメント)
+ignore: []
