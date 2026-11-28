@@ -8,6 +8,7 @@ class Todo::Paste
 
   validate :some_line_present
   validate :lines_within_limit
+  validate :every_line_valid, if: -> { errors.empty? }
 
   def initialize(user:, todo_group:, text:)
     @user = user
@@ -17,7 +18,7 @@ class Todo::Paste
 
   # 1行でも保存できなければ、1件も残さない
   def save
-    return false unless valid? && todos_valid?
+    return false unless valid?
 
     Todo.transaction { todos.each(&:save!) }
     @count = todos.size
@@ -37,11 +38,10 @@ class Todo::Paste
     @todos ||= numbered_lines.map { |line, _| Todo.new(user: @user, todo_group: @todo_group, name: line) }
   end
 
-  def todos_valid?
+  def every_line_valid
     todos.zip(numbered_lines).each do |todo, (_, number)|
       todo.errors.full_messages.each { errors.add(:base, "#{number}行目: #{it}") } if todo.invalid?
     end
-    errors.empty?
   end
 
   def some_line_present

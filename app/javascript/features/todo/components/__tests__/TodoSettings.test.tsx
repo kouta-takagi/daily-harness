@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { ApiError } from '@/shared/api/client'
 import { updateTodo } from '../../lib/api'
 import type { Todo } from '../../lib/types'
 import { TodoSettings } from '../TodoSettings'
@@ -34,6 +35,18 @@ describe('TodoSettings', () => {
     fireEvent.blur(name)
 
     await waitFor(() => expect(updateTodo).toHaveBeenCalledWith(1, { name: '床を拭く' }))
+  })
+
+  it('保存に失敗したら、帯を出し、名前の欄を保存済みの値に戻す', async () => {
+    vi.mocked(updateTodo).mockRejectedValue(new ApiError(422, ['名前は100文字以内で入力してください']))
+    renderSettings(todo)
+
+    const name = screen.getByRole('textbox', { name: '名前' })
+    fireEvent.change(name, { target: { value: '床を拭く' } })
+    fireEvent.blur(name)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('名前は100文字以内で入力してください')
+    expect(screen.getByRole('textbox', { name: '名前' })).toHaveValue('部屋を掃除する')
   })
 
   it('名前を変えずに離れたら、保存しない', () => {

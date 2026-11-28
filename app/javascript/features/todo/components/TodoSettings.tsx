@@ -39,10 +39,11 @@ export function TodoSettings({ todo, groups }: Props) {
           className="text-foreground"
         />
       </label>
-      <div className="flex items-center justify-between gap-3">
+      {/* 行のどこを押しても切り替わるよう、行ごとラベルにする */}
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium">ルーチン</span>
-          <span className="text-xs text-muted-foreground">やったにしても一覧に残る</span>
+          <span className="text-xs text-muted-foreground">「やった」にしても一覧に残る</span>
         </div>
         <Switch
           aria-label="ルーチン"
@@ -50,7 +51,7 @@ export function TodoSettings({ todo, groups }: Props) {
           checked={todo.routine}
           onCheckedChange={(routine) => updateTodo.mutate({ routine })}
         />
-      </div>
+      </label>
     </aside>
   )
 }

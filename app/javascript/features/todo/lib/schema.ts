@@ -4,6 +4,8 @@ import { z } from 'zod'
 export const TODO_NAME_MAX = 100
 export const TODO_GROUP_NAME_MAX = 20
 export const PASTE_LINES_MAX = 200
+// 200行 × 100文字に、改行と前後の空白の分を足した、貼り付ける文の長さの上限
+export const PASTE_TEXT_MAX = 25_000
 
 // 絵文字を2文字に数えないよう、文字の数で数える(サーバーと同じ数え方)
 const charCount = (value: string) => Array.from(value).length

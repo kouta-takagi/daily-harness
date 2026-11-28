@@ -56,7 +56,7 @@ export function TodoList({ todos, groups }: Props) {
                 aria-selected={selected}
                 onClick={() => setFilter(tab.value)}
                 className={cn(
-                  '-mb-px min-h-11 shrink-0 border-b-2 px-0.5 text-sm whitespace-nowrap',
+                  '-mb-px min-h-11 min-w-11 shrink-0 border-b-2 px-0.5 text-sm whitespace-nowrap',
                   selected ? 'border-foreground font-bold text-foreground' : 'border-transparent text-muted-foreground',
                 )}
               >
@@ -73,6 +73,7 @@ export function TodoList({ todos, groups }: Props) {
             placeholder="探す"
             aria-label="やりたいことを探す"
             autoComplete="off"
+            maxLength={100}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="flex-1 bg-transparent py-2.5 text-base outline-none md:text-sm"
@@ -90,17 +91,17 @@ export function TodoList({ todos, groups }: Props) {
             <h2 className="mb-1.5 text-sm font-medium text-muted-foreground">{group.name}</h2>
             <ul className="overflow-hidden rounded-xl border bg-card">
               {todos.map((todo) => (
-                <li key={todo.id} className="border-t border-[#ECEEF1] first:border-t-0">
+                <li key={todo.id} className="border-t border-divider first:border-t-0">
                   <Link
                     to={ROUTES.todo(todo.id)}
                     className="grid grid-cols-[22px_minmax(0,1fr)_16px] items-center gap-3.5 px-[18px] py-3.5 text-foreground no-underline"
                   >
-                    <span className="size-[18px] rounded-full border-[1.5px] border-[#AEB4BD]" aria-hidden="true" />
+                    <span className="size-[18px] rounded-full border-[1.5px] border-faint" aria-hidden="true" />
                     <span className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
                       {todo.name}
                       {todo.routine && <RoutineBadge />}
                     </span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#AEB4BD" strokeWidth="2" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="stroke-faint" strokeWidth="2" aria-hidden="true">
                       <path d="M9 6l6 6-6 6" />
                     </svg>
                   </Link>

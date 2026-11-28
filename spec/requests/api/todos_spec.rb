@@ -94,6 +94,13 @@ RSpec.describe "やりたいことの API", type: :request do
         expect(response.parsed_body).to eq("errors" => [ "名前を入力してください" ])
       end
 
+      it "グループを送らなければ、422 で文言を返す" do
+        post "/api/todos", params: { todo: { name: "筋トレ" } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "グループを選んでください" ])
+      end
+
       it "他の人のグループを指せば、422 を返し、登録しない" do
         expect { post "/api/todos", params: { todo: { name: "筋トレ", todo_group_id: other.todo_groups.first.id } }, as: :json }
           .not_to change(Todo, :count)

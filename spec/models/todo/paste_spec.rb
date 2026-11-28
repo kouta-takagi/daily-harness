@@ -51,6 +51,14 @@ RSpec.describe Todo::Paste, type: :model do
     end
   end
 
+  context "他のアカウントのグループを渡したとき" do
+    it "1件も登録しない" do
+      pasted = described_class.new(user:, todo_group: create(:user).todo_groups.first, text: "筋トレ")
+      expect(pasted.save).to be(false)
+      expect(Todo.count).to eq(0)
+    end
+  end
+
   context "空でない行が200行のとき" do
     it "登録する" do
       expect(paste((1..200).map { "行#{it}" }.join("\n")).save).to be(true)

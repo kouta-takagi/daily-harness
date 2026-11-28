@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
 import { Textarea } from '@/shared/ui/textarea'
 import { usePasteTodos } from '../hooks/useTodoMutations'
-import { pasteSchema, type PasteFormValues } from '../lib/schema'
+import { PASTE_TEXT_MAX, pasteSchema, type PasteFormValues } from '../lib/schema'
 import type { TodoGroup } from '../lib/types'
 import { TodoGroupSelect } from './TodoGroupSelect'
 
@@ -71,7 +71,7 @@ function TodoPasteForm({ groups, defaultGroupId, onDone }: Props & { onDone: () 
             <FormItem>
               <FormLabel>貼り付ける文 *</FormLabel>
               <FormControl>
-                <Textarea autoComplete="off" rows={8} className="max-h-[50svh] bg-card text-base" {...field} />
+                <Textarea autoComplete="off" maxLength={PASTE_TEXT_MAX} rows={8} className="max-h-[30svh] bg-card text-base" {...field} />
               </FormControl>
               <FormMessage className="whitespace-pre-line" />
             </FormItem>

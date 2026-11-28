@@ -37,33 +37,21 @@ export function TodoGroupsDialog({ groups }: Props) {
 }
 
 function GroupNames({ groups }: Props) {
-  const updateGroup = useUpdateTodoGroup()
-
   return (
-    <div className="flex flex-col gap-3">
-      <MutationFlashMessage isError={updateGroup.isError} error={updateGroup.error} reset={updateGroup.reset} />
-      <ul className="flex flex-col gap-2">
-        {groups.map((group) => (
-          <li key={group.id}>
-            {/* 保存した名前が変わったら作り直し、欄の値を合わせる */}
-            <GroupNameField
-              key={group.name}
-              group={group}
-              onSave={(name, revert) => updateGroup.mutate({ id: group.id, name }, { onError: revert })}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-col gap-2">
+      {groups.map((group) => (
+        <li key={group.id}>
+          {/* 保存した名前が変わったら作り直し、欄の値を合わせる */}
+          <GroupNameField key={group.name} group={group} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
-type GroupNameFieldProps = {
-  group: TodoGroup
-  onSave: (name: string, revert: () => void) => void
-}
-
-function GroupNameField({ group, onSave }: GroupNameFieldProps) {
+// 欄ごとに保存を持つ(続けて2つの欄を直しても、失敗した欄の値を戻せるようにする)
+function GroupNameField({ group }: { group: TodoGroup }) {
+  const updateGroup = useUpdateTodoGroup()
   const [draft, setDraft] = useState(group.name)
   const [error, setError] = useState<string | null>(null)
 
@@ -75,7 +63,7 @@ function GroupNameField({ group, onSave }: GroupNameFieldProps) {
     }
     setError(null)
     setDraft(result.data)
-    if (result.data !== group.name) onSave(result.data, () => setDraft(group.name))
+    if (result.data !== group.name) updateGroup.mutate({ id: group.id, name: result.data }, { onError: () => setDraft(group.name) })
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -84,6 +72,7 @@ function GroupNameField({ group, onSave }: GroupNameFieldProps) {
 
   return (
     <div className="flex flex-col gap-1">
+      <MutationFlashMessage isError={updateGroup.isError} error={updateGroup.error} reset={updateGroup.reset} />
       <Input
         aria-label={`${group.name}の名前`}
         aria-invalid={error !== null}

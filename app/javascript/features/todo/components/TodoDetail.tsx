@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ROUTES } from '@/app/routes'
+import { useArchiveTodo } from '../hooks/useTodoMutations'
 import type { Todo, TodoGroup } from '../lib/types'
 import { ArchiveTodoButton } from './ArchiveTodoButton'
 import { TodoSettings } from './TodoSettings'
@@ -12,11 +13,21 @@ type Props = {
 
 export function TodoDetail({ todo, groups }: Props) {
   const navigate = useNavigate()
+  const archiveTodo = useArchiveTodo(todo.id)
   const archived = todo.archived_at !== null
+
+  function archive() {
+    archiveTodo.mutate(undefined, {
+      onSuccess: () => {
+        toast.success('しまいました')
+        navigate(ROUTES.todos)
+      },
+    })
+  }
 
   return (
     <div className="flex flex-col gap-7">
-      <Link to={ROUTES.todos} className="text-[13px] text-link no-underline">
+      <Link to={ROUTES.todos} className="inline-flex min-h-11 items-center self-start text-[13px] text-link no-underline">
         ‹ やりたいことの一覧
       </Link>
 
@@ -29,11 +40,12 @@ export function TodoDetail({ todo, groups }: Props) {
         </div>
         {!archived && (
           <ArchiveTodoButton
-            todo={todo}
-            onArchived={() => {
-              toast.success('しまいました')
-              navigate(ROUTES.todos)
-            }}
+            todoName={todo.name}
+            isPending={archiveTodo.isPending}
+            isError={archiveTodo.isError}
+            error={archiveTodo.error}
+            reset={archiveTodo.reset}
+            onConfirm={archive}
           />
         )}
       </div>

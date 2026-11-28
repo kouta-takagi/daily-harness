@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { MutationFlashMessage } from '@/shared/flash/MutationFlashMessage'
 import { Button } from '@/shared/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/shared/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/shared/ui/dialog'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
 import { Switch } from '@/shared/ui/switch'
@@ -31,6 +31,7 @@ export function TodoCreateDialog({ groups, defaultGroupId }: Props) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>やりたいことを登録</DialogTitle>
+          <DialogDescription className="sr-only">名前とグループを選んで登録します</DialogDescription>
         </DialogHeader>
         <TodoCreateForm groups={groups} defaultGroupId={defaultGroupId} onDone={() => setOpen(false)} />
       </DialogContent>
@@ -92,7 +93,7 @@ function TodoCreateForm({ groups, defaultGroupId, onDone }: Props & { onDone: ()
             <FormItem className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <FormLabel>ルーチン</FormLabel>
-                <span className="text-xs text-muted-foreground">やったにしても一覧に残る</span>
+                <span className="text-xs text-muted-foreground">「やった」にしても一覧に残る</span>
               </div>
               <FormControl>
                 <Switch checked={field.value} onCheckedChange={field.onChange} />

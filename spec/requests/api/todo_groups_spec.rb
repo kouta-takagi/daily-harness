@@ -130,6 +130,13 @@ RSpec.describe "グループの API", type: :request do
         expect(response.parsed_body).to eq("errors" => [ "2行目: 名前は100文字以内で入力してください" ])
       end
 
+      it "文が無ければ、422 で文言を返す" do
+        post "/api/todo_groups/#{todo_group.id}/paste", params: {}, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "貼り付ける文を入力してください" ])
+      end
+
       it "他の人のグループなら 404 を返し、登録しない" do
         expect { post "/api/todo_groups/#{other.todo_groups.first.id}/paste", params: { text: "筋トレ" }, as: :json }
           .not_to change(Todo, :count)

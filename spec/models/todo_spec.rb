@@ -26,6 +26,16 @@ RSpec.describe Todo, type: :model do
       expect(todo.name).to eq("部屋を掃除する")
     end
 
+    it "全角の空白だけなら invalid" do
+      todo.name = "　"
+      expect(todo).not_to be_valid
+    end
+
+    it "絵文字を1文字に数える" do
+      todo.name = "😀" * 100
+      expect(todo).to be_valid
+    end
+
     it "100文字なら valid" do
       todo.name = "あ" * 100
       expect(todo).to be_valid

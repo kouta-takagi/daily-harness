@@ -25,6 +25,8 @@
   --ring: #3346c9;
   --link: #3346c9;
   --highlight: #ffe45c;
+  --divider: #eceef1;
+  --faint: #aeb4bd;
 }
 
 @theme inline {
@@ -54,6 +56,8 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-highlight: var(--highlight);
+  --color-divider: var(--divider);
+  --color-faint: var(--faint);
 }
 
 @layer base {

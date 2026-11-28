@@ -7,7 +7,7 @@ class User < ApplicationRecord
   has_many :todo_groups, dependent: :restrict_with_exception
   has_many :todos, dependent: :restrict_with_exception
 
-  # コマンドで作っても、新規登録の画面で作っても、同じグループから始める
+  # どの作り方で作ったアカウントも、同じグループから始める
   after_create :create_first_todo_groups
 
   private

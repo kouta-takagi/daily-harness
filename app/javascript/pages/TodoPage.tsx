@@ -8,7 +8,7 @@ function NotFound() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">見つかりません</h1>
-      <Link to={ROUTES.todos} className="text-sm text-link no-underline">
+      <Link to={ROUTES.todos} className="inline-flex min-h-11 items-center self-start text-sm text-link no-underline">
         ‹ やりたいことの一覧
       </Link>
     </div>
