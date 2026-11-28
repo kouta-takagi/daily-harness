@@ -22,7 +22,7 @@ export function FlashMessage({ messages, onClose }: Props) {
           type="button"
           onClick={onClose}
           aria-label="閉じる"
-          className="-m-2 inline-flex size-9 shrink-0 items-center justify-center rounded-md hover:bg-destructive/10"
+          className="-m-3 inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-destructive/10"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

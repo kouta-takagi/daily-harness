@@ -12,6 +12,8 @@ gem "puma", ">= 5.0"
 gem "jbuilder"
 # 画面(React)を Vite でまとめて配る [https://github.com/ElMassimo/vite_ruby]
 gem "vite_rails"
+# ログイン [https://github.com/heartcombo/devise]
+gem "devise", "~> 5.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -52,5 +54,3 @@ group :development do
   # Procfile.dev の Rails と Vite を一緒に起動する
   gem "foreman", require: false
 end
-
-gem "devise", "= 5.0.4"

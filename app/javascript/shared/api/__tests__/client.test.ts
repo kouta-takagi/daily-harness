@@ -55,6 +55,18 @@ describe('apiClient', () => {
 })
 
 describe('extractErrorMessages', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('errors の無い 500 には、通信の失敗の文言を返す', async () => {
+    respond(500, '<html>Internal Server Error</html>')
+
+    const error = await apiClient.get('/api/anything').catch((e: unknown) => e)
+
+    expect(extractErrorMessages(error)).toEqual(['通信できませんでした。もう一度試してください'])
+  })
+
   it('サーバーの文言が無いエラーには、通信の失敗の文言を返す', () => {
     expect(extractErrorMessages(new TypeError('Failed to fetch'))).toEqual(['通信できませんでした。もう一度試してください'])
   })

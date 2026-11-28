@@ -22,11 +22,32 @@ RSpec.describe "ログインの API", type: :request do
         expect(response.cookies["remember_user_token"]).to be_present
       end
 
-      it "ログインの後は、API を開ける" do
+      it "ログインの後は、画面を開ける" do
         sign_in_with(email: user.email, password: "correct-horse-battery")
-        get "/", as: :html
+        get "/"
 
         expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "ブラウザを閉じて開き直したとき" do
+      before do
+        sign_in_with(email: user.email, password: "correct-horse-battery")
+        cookies.delete("_daily_harness_session")
+      end
+
+      it "覚えた Cookie で、ログインしたままになる" do
+        get "/"
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "最後に使ってから2週間を過ぎると、ログインの画面へ移す" do
+        travel 2.weeks + 1.minute do
+          get "/"
+        end
+
+        expect(response).to redirect_to("/login")
       end
     end
 
@@ -80,6 +101,10 @@ RSpec.describe "ログインの API", type: :request do
         10.times { sign_in_with(email: user.email, password: "wrong-horse-battery") }
       end
 
+      it "10回目までは、429 で断らない" do
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
       it "11回目は、合うパスワードでも 429 で断る" do
         sign_in_with(email: user.email, password: "correct-horse-battery")
 
@@ -120,6 +145,22 @@ RSpec.describe "ログインの API", type: :request do
         delete "/api/session", as: :json
 
         expect(user.reload.remember_created_at).to be_nil
+      end
+    end
+
+    context "ログインの API でログインしていたとき" do
+      before do
+        sign_in_with(email: user.email, password: "correct-horse-battery")
+        @remember_token = cookies["remember_user_token"]
+        delete "/api/session", as: :json
+      end
+
+      it "ログアウトの前の覚えた Cookie を送り直しても、画面を開けない" do
+        cookies.delete("_daily_harness_session")
+        cookies["remember_user_token"] = @remember_token
+        get "/"
+
+        expect(response).to redirect_to("/login")
       end
     end
 

@@ -2,16 +2,24 @@ require "rails_helper"
 require "rake"
 
 RSpec.describe "user:create", type: :task do
-  # 端末の代わりに、打つ文字を順に返す入力
+  # 端末の代わりに、打つ文字を順に返す入力。画面に出る読み方(gets)で読めるのは、メールアドレスの1行だけにする
   let(:terminal_input) do
     Class.new do
       def initialize(tty:, lines:)
         @tty = tty
         @lines = lines.dup
+        @gets_count = 0
       end
 
       def tty? = @tty
-      def gets = "#{@lines.shift}\n"
+
+      def gets
+        @gets_count += 1
+        raise "パスワードを画面に出る読み方で読んだ" if @gets_count > 1
+
+        "#{@lines.shift}\n"
+      end
+
       def getpass(_prompt) = @lines.shift
     end
   end

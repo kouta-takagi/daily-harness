@@ -16,4 +16,17 @@ describe('sameOriginPath', () => {
   it('// で始まる外のサイトの URL も、ホームに替える', () => {
     expect(sameOriginPath('//evil.example.com/login')).toBe('/')
   })
+
+  it('組み立てると // で始まるパスも、ホームに替える', () => {
+    expect(sameOriginPath('/.//evil.example.com')).toBe('/')
+    expect(sameOriginPath('/a/..//evil.example.com')).toBe('/')
+  })
+
+  it('バックスラッシュで外のサイトを指すパスも、ホームに替える', () => {
+    expect(sameOriginPath('/\\evil.example.com')).toBe('/')
+  })
+
+  it('javascript: の URL は、ホームに替える', () => {
+    expect(sameOriginPath('javascript:alert(1)')).toBe('/')
+  })
 })

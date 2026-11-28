@@ -361,7 +361,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   debug
-  devise (= 5.0.4)
+  devise (~> 5.0)
   factory_bot_rails
   foreman
   jbuilder

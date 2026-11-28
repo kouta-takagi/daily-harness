@@ -9,8 +9,7 @@ Rails.application.routes.draw do
   devise_scope :user do
     get "login", to: "users/sessions#new", as: :new_user_session
     scope :api, defaults: { format: :json } do
-      post "session", to: "users/sessions#create", as: :user_session
-      delete "session", to: "users/sessions#destroy", as: :destroy_user_session
+      resource :session, only: %i[create destroy], controller: "users/sessions", as: :user_session
     end
   end
 

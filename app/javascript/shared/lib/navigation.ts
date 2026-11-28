@@ -4,7 +4,9 @@
 export function sameOriginPath(url: string): string {
   const target = new URL(url, window.location.origin)
   if (target.origin !== window.location.origin) return '/'
-  return `${target.pathname}${target.search}${target.hash}`
+  const path = `${target.pathname}${target.search}${target.hash}`
+  // /.//evil.example.com のような値は、組み立てると // で始まり、ブラウザが外のサイトとして読む
+  return path.startsWith('//') ? '/' : path
 }
 
 export function navigateTo(url: string) {

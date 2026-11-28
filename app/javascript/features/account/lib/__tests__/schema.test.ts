@@ -16,6 +16,10 @@ describe('signInSchema', () => {
     expect(messagesOf({ ...valid, email: '' })).toEqual(['メールアドレスを入力してください'])
   })
 
+  it('メールアドレスが空白だけなら止める', () => {
+    expect(messagesOf({ ...valid, email: '   ' })).toEqual(['メールアドレスを入力してください'])
+  })
+
   it('パスワードが空なら止める', () => {
     expect(messagesOf({ ...valid, password: '' })).toEqual(['パスワードを入力してください'])
   })

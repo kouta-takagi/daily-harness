@@ -14,7 +14,7 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   def create
-    # 覚えた Cookie で別のアカウントに入らないよう、打ったメールアドレスとパスワードだけで確かめる
+    # 覚えた Cookie では入らず、打ったメールアドレスとパスワードで確かめる(ログイン済みなら、その人のまま)
     user = warden.authenticate(:database_authenticatable, auth_options)
 
     if user
