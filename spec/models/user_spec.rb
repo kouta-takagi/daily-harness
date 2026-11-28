@@ -57,4 +57,17 @@ RSpec.describe User, type: :model do
       expect(user.errors.full_messages).to include("パスワードは12文字以上で入力してください")
     end
   end
+
+  describe "最初のグループ" do
+    it "作った時に「日常」「仕事」をこの順で作る" do
+      user.save!
+      expect(user.todo_groups.order(:id).pluck(:name)).to eq(%w[日常 仕事])
+    end
+
+    it "直して保存しても、グループを足さない" do
+      user.save!
+      user.update!(email: "renamed@example.com")
+      expect(user.todo_groups.count).to eq(2)
+    end
+  end
 end

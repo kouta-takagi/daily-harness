@@ -2,15 +2,23 @@ ja:
   activerecord:
     models:
       user: アカウント
+      todo_group: グループ
+      todo: やりたいこと
     attributes:
       user:
         email: メールアドレス
         password: パスワード
         password_confirmation: パスワード(確認)
+      todo_group:
+        name: グループの名前
+      todo:
+        name: 名前
+        todo_group: グループ
   errors:
     format: "%{attribute}%{message}"
     messages:
       blank: を入力してください
+      required: を選んでください
       invalid: は正しい形で入力してください
       taken: はすでに使われています
       too_short: は%{count}文字以上で入力してください
