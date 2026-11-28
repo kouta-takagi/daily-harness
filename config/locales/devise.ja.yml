@@ -1,0 +1,14 @@
+ja:
+  devise:
+    failure:
+      already_authenticated: すでにログインしています
+      inactive: このアカウントは使えません
+      invalid: メールアドレスかパスワードが違います
+      not_found_in_database: メールアドレスかパスワードが違います
+      locked: このアカウントは使えません
+      last_attempt: メールアドレスかパスワードが違います
+      timeout: ログインが切れました。もう一度ログインしてください
+      unauthenticated: ログインしてください
+      unconfirmed: このアカウントは使えません
+    sessions:
+      too_many_attempts: しばらく待ってからログインしてください

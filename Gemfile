@@ -52,3 +52,5 @@ group :development do
   # Procfile.dev の Rails と Vite を一緒に起動する
   gem "foreman", require: false
 end
+
+gem "devise", "= 5.0.4"
