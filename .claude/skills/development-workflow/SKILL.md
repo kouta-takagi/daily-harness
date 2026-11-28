@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: Use when about to commit code, push, open or update a PR, write a PR body, or respond to PR review comments in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run rails-simplifier, /self-review and /security-review), the local bin/ci gate before every PR (no GitHub Actions), branch strategy, Definition of Done, remote-mutation rules, PR body structure, and review-response format. Never commit or open a PR without consulting this skill.
+description: Use when about to commit code, push, open or update a PR, write a PR body, or respond to PR review comments in daily-harness. Defines when to run checks (lint and tests before every commit; the quality pass once right before opening a PR, and again only before pushing large post-PR fixes; light PRs run /code-review only, PRs touching data model, storage, sign-in/sync, external APIs or personal data also run rails-simplifier, /self-review and /security-review), the local bin/ci gate before every PR (no GitHub Actions), branch strategy, Definition of Done, remote-mutation rules, PR body structure, review-response format, and how to check a Dependabot update PR before merge (npm ci then bin/ci, syncing the Ruby and Node versions). Never commit or open a PR without consulting this skill.
 ---
 
 # 開発ワークフロー
@@ -144,6 +144,44 @@ GitHub Actions が無いので、ここで落ちたものは誰も止めない�
 - 設計書と食い違う判断が要る
 - 権限で拒否された、または環境の都合で進めない。別のやり方で同じことをしようとせず、作業者に打ってほしいコマンドと理由を伝えて頼む
 - 同じ失敗が3回続いた
+
+## Dependabot の更新 PR
+
+Dependabot は週1回、gem、npm、Docker の土台の更新 PR を作り、作業者を担当者にする(設定は `.github/dependabot.yml`)。
+作業者に「Dependabot の PR #N を確かめて」と頼まれたら、Claude が下の手順で確かめて報告する。
+merge は作業者がする。
+
+### merge の前に確かめる手順
+
+1. 新しい worktree で、`gh pr checkout <N>` で PR のブランチを取る。worktree ごとに Docker のボリュームが分かれるので、初回は gem と npm を全部入れ直し、数分かかる
+2. `Dockerfile.dev` が変わる PR では、`docker compose build web` でイメージを作り直す
+3. `docker compose run --rm -T web bash -c "npm ci && bin/ci"` を回す
+   - `docker compose up` で起動せず、`run` で使い捨てのコンテナを立てる。ほかの worktree のコンテナが同じ番号のポートを使っていると、`up` は起動に失敗するため(`run` はポートを開けない)
+   - `npm ci` は、npm の依存を入れ直す。`bin/ci` は gem しか入れ直さないので、これを飛ばすと、古い版のままテストが通ってしまう
+4. 更新の種類ごとに、次を足して確かめる
+
+| 更新の種類 | 足して確かめること |
+|---|---|
+| minor と patch のまとめ | 無し(`bin/ci` が通れば足りる) |
+| major | 変更点(リリースノートや CHANGELOG)を読み、影響がある画面や機能を手元で試す |
+| Node の major | 偶数の版(長期サポートになる版)だけを merge する。奇数の版の PR は、半年ほどでサポートが切れるので閉じる |
+| Ruby と Node の土台 | 下の「版のそろえ方」の commit を足し、`docker build -t daily_harness .` で本番のイメージも作れることを見る(`bin/ci` は開発用のイメージの中で回るので、本番の `Dockerfile` を試さない) |
+
+報告には、`bin/ci` の結果と、足して試したことを書く。
+
+### 版のそろえ方
+
+Dependabot は、`FROM` の行に文字で書いたイメージの版しか上げない。
+同じ版を書いた残りの場所は、更新 PR のブランチに commit を足してそろえる。
+
+| 版 | Dependabot が上げる所 | 手でそろえる所 |
+|---|---|---|
+| Ruby | `Dockerfile.dev` の `FROM ruby:` | `.ruby-version`、`Dockerfile` の `ARG RUBY_VERSION`(#4 で `FROM` に文字で書くまで) |
+| Node | `Dockerfile.dev` の `FROM node:` | `package.json` の engines。直した後に `docker compose run --rm -T web npm install --package-lock-only` で `package-lock.json` にも写す |
+
+足した commit の push は、ほかの push と同じく作業者の指示を受けてから行う(下の「remote mutation は明示許可制」)。
+Dependabot は、ほかの人が commit を足した PR を自動で作り直さなくなる。
+その後に `main` とぶつかったら、手で直す。
 
 ## remote mutation は明示許可制
 
