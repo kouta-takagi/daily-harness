@@ -26,11 +26,21 @@ function TodosIcon({ className }: { className?: string }) {
   )
 }
 
+function StrategiesIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true" className={className}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
 type NavItem = { to: string; label: string; icon: (props: { className?: string }) => ReactNode; end: boolean }
 
 const NAV_ITEMS: NavItem[] = [
   { to: ROUTES.home, label: '日報', icon: ReportIcon, end: true },
   { to: ROUTES.todos, label: 'やりたいこと', icon: TodosIcon, end: false },
+  { to: ROUTES.strategies, label: '戦略', icon: StrategiesIcon, end: false },
 ]
 
 function Logo() {
@@ -90,7 +100,7 @@ export function AppLayout() {
 
       <nav
         aria-label="メイン"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-2 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
