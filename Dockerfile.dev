@@ -3,7 +3,7 @@
 # 手元の開発用。本番は Dockerfile(#4 で Fly.io 用に直す)
 
 # Node の版を FROM の行に書き、Dependabot に更新させる(COPY --from= に直接書いた版は Dependabot に見えない)
-FROM node:24.22.3-slim AS node
+FROM node:26.13.0-slim AS node
 
 FROM ruby:4.0.10-slim
 
