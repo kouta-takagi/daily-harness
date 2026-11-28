@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { useRef } from 'react'
 import { RoutineBadge } from '@/features/todo'
 import { cn } from '@/shared/ui/cn'
 import { useMoveReportTodo, useRemoveReportTodo, useUpdateReportTodo } from '../hooks/useDailyReportMutations'
@@ -28,6 +29,8 @@ export function TodoRow({ date, item, groupName, isFirst, isLast }: Props) {
   // 押した結果は保存を待たずに出し、失敗したら保存済みの値に戻す
   const result = updateResult.isPending ? (updateResult.variables.result ?? null) : item.result
   const busy = remove.isPending || move.isPending
+  // 外した行の欄は、消える時に残った文を送らない(送っても無い行なので 404 になる)
+  const removed = useRef(false)
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 border-b py-3.5 lg:grid-cols-[auto_minmax(0,1.2fr)_auto_minmax(0,1fr)_auto] lg:gap-x-3.5">
@@ -54,7 +57,10 @@ export function TodoRow({ date, item, groupName, isFirst, isLast }: Props) {
           name={todo.name}
           confirmMessage={hasTodoRecord(item) ? '結果とメモも消えます。' : null}
           disabled={busy}
-          onRemove={() => remove.mutate()}
+          onRemove={() => {
+            removed.current = true
+            remove.mutate(undefined, { onError: () => (removed.current = false) })
+          }}
         />
       </div>
       <div className="col-span-3 lg:col-span-1 lg:col-start-3 lg:row-start-1">
@@ -72,7 +78,7 @@ export function TodoRow({ date, item, groupName, isFirst, isLast }: Props) {
         maxLength={MEMO_MAX}
         schema={memoSchema}
         placeholder="一言メモを書く"
-        save={(memo) => updateMemo.mutateAsync({ memo })}
+        save={(memo) => (removed.current ? Promise.resolve() : updateMemo.mutateAsync({ memo }))}
       />
     </li>
   )

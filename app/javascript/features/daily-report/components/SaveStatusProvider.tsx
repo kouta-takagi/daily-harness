@@ -6,8 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { SaveStatusContext, type SaveStatus, type UnsavedEntry } from '../hooks/useSaveStatus'
 import { dailyReportKeys } from '../lib/queryKeys'
 
-const REMOVED_ROW_MESSAGE = '外した行は直せません。日報を取り直しました'
-const REFETCHED_MESSAGE = '日報を取り直しました'
+const REMOVED_ROW_MESSAGE = '外した行は直せません。'
+const REFETCHED_MESSAGE = '日報を取り直しました。'
 
 type Props = {
   date: string
@@ -32,7 +32,7 @@ export function SaveStatusProvider({ date, children }: Props) {
     (error: unknown) => {
       if (error instanceof ApiError && (error.status === 404 || error.status === 422)) {
         void queryClient.invalidateQueries({ queryKey: dailyReportKeys.detail(date) })
-        setErrors(error.status === 404 ? [REMOVED_ROW_MESSAGE] : [...error.messages, REFETCHED_MESSAGE])
+        setErrors(error.status === 404 ? [REMOVED_ROW_MESSAGE, REFETCHED_MESSAGE] : [...error.messages, REFETCHED_MESSAGE])
         return
       }
       setErrors(extractErrorMessages(error))

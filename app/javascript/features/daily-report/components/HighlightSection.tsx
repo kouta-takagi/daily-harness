@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useUpdateReportTodo, useRemoveReportTodo } from '../hooks/useDailyReportMutations'
 import { hasTodoRecord } from '../lib/report'
 import { MEMO_MAX, memoSchema } from '../lib/schema'
@@ -54,6 +54,8 @@ function HighlightItem({ date, item, onRepick }: { date: string; item: ReportTod
   const updateMemo = useUpdateReportTodo(date, item.id)
   const remove = useRemoveReportTodo(date, item.id)
   const result = updateResult.isPending ? (updateResult.variables.result ?? null) : item.result
+  // 外した行の欄は、消える時に残った文を送らない(送っても無い行なので 404 になる)
+  const removed = useRef(false)
 
   return (
     <>
@@ -68,7 +70,10 @@ function HighlightItem({ date, item, onRepick }: { date: string; item: ReportTod
           name={item.todo.name}
           confirmMessage={hasTodoRecord(item) ? '結果とメモも消えます。' : null}
           disabled={remove.isPending}
-          onRemove={() => remove.mutate()}
+          onRemove={() => {
+            removed.current = true
+            remove.mutate(undefined, { onError: () => (removed.current = false) })
+          }}
         />
       </div>
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
@@ -85,7 +90,7 @@ function HighlightItem({ date, item, onRepick }: { date: string; item: ReportTod
           maxLength={MEMO_MAX}
           schema={memoSchema}
           placeholder="一言メモを書く"
-          save={(memo) => updateMemo.mutateAsync({ memo })}
+          save={(memo) => (removed.current ? Promise.resolve() : updateMemo.mutateAsync({ memo }))}
         />
       </div>
     </>

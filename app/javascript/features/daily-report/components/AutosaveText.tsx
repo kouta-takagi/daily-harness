@@ -21,6 +21,7 @@ export function AutosaveText({ label, value, maxLength, schema, save, placeholde
     'aria-label': label,
     'aria-invalid': error !== null,
     maxLength,
+    autoComplete: 'off',
     value: draft,
     placeholder,
     onBlur: () => void flush(),
@@ -43,7 +44,6 @@ export function AutosaveText({ label, value, maxLength, schema, save, placeholde
         <input
           {...shared}
           type="text"
-          autoComplete="off"
           onChange={(event) => change(event.target.value)}
           className="min-h-11 w-full border-b border-dashed border-[#cbd0d6] bg-transparent px-0.5 text-base text-foreground outline-none placeholder:text-[#8a929c] focus-visible:border-ring aria-invalid:border-destructive md:min-h-9 md:text-[13px]"
         />

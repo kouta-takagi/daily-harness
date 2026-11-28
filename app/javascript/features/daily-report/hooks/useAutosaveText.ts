@@ -14,7 +14,7 @@ type Options = {
 // 最後に保存できた値と違う時だけ送り、同じ欄は前の保存が終わってから送る(順が入れ替わって古い文が残らないように)。
 // 保存に失敗しても書いた文は消さず、次に止まった時か離れた時に送り直す
 export function useAutosaveText({ value, save, schema }: Options) {
-  const status = useSaveStatus()
+  const { register } = useSaveStatus()
   const [draft, setDraft] = useState(value)
   const [serverValue, setServerValue] = useState(value)
   const [error, setError] = useState<string | null>(null)
@@ -63,14 +63,14 @@ export function useAutosaveText({ value, save, schema }: Options) {
 
   // 日付を移る前に送り直せるよう登録する。欄が消える時(別の画面へ移る時)は、残った文を送る
   useEffect(() => {
-    const unregister = status.register({ isDirty: () => draftRef.current !== savedRef.current, flush })
+    const unregister = register({ isDirty: () => draftRef.current !== savedRef.current, flush })
     const timer = timerRef
     return () => {
       unregister()
       clearTimeout(timer.current)
       if (draftRef.current !== savedRef.current) void flush()
     }
-  }, [status, flush])
+  }, [register, flush])
 
   function change(next: string) {
     draftRef.current = next

@@ -65,7 +65,7 @@ describe('AutosaveText(日記の欄で試す)', () => {
     fireEvent.change(diary, { target: { value: '集中できた' } })
     fireEvent.blur(diary)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('外した行は直せません。日報を取り直しました')
+    expect(await screen.findByRole('alert')).toHaveTextContent('外した行は直せません。日報を取り直しました。')
   })
 
   it('上限を超えたら送らずに、欄の下に文言を出す', () => {

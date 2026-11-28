@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { STRATEGY_KINDS, StrategyKindIcon, type StrategyKind } from '@/features/strategy'
 import { cn } from '@/shared/ui/cn'
 import { useRemoveReportStrategy, useUpdateReportStrategy } from '../hooks/useDailyReportMutations'
@@ -83,6 +83,8 @@ function StrategyCard({ date, item, tone }: { date: string; item: ReportStrategy
   const { strategy } = item
   // 押した評価は保存を待たずに出し、失敗したら保存済みの値に戻す
   const rating = updateRating.isPending ? (updateRating.variables.rating ?? null) : item.rating
+  // 外した行の欄は、消える時に残った文を送らない(送っても無い行なので 404 になる)
+  const removed = useRef(false)
 
   return (
     <div className="flex flex-col gap-2 rounded-[10px] bg-card p-3 md:p-3.5">
@@ -95,7 +97,10 @@ function StrategyCard({ date, item, tone }: { date: string; item: ReportStrategy
           name={strategy.name}
           confirmMessage={hasStrategyRecord(item) ? '評価と感想も消えます。' : null}
           disabled={remove.isPending}
-          onRemove={() => remove.mutate()}
+          onRemove={() => {
+            removed.current = true
+            remove.mutate(undefined, { onError: () => (removed.current = false) })
+          }}
         />
       </div>
       <RatingPicker
@@ -112,7 +117,7 @@ function StrategyCard({ date, item, tone }: { date: string; item: ReportStrategy
         schema={impressionSchema}
         placeholder="感想を書く"
         multiline
-        save={(impression) => updateImpression.mutateAsync({ impression })}
+        save={(impression) => (removed.current ? Promise.resolve() : updateImpression.mutateAsync({ impression }))}
       />
     </div>
   )
