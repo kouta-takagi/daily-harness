@@ -1,9 +1,12 @@
 import {
   addDays,
   dayOfMonth,
+  daysBetween,
   formatHeading,
   formatMonthDay,
+  formatMonthDayWithWeekday,
   formatSavedTime,
+  formatSlashDate,
   formatWeekLabel,
   isIsoDate,
   todayDate,
@@ -104,5 +107,33 @@ describe('日付の書き方', () => {
   it('保存した時刻は、日本時間の「21:42」', () => {
     expect(formatSavedTime(at('2026-11-28T12:42:00'))).toBe('21:42')
     expect(formatSavedTime(at('2026-11-28T15:05:00'))).toBe('00:05')
+  })
+})
+
+describe('daysBetween', () => {
+  it('後の日から前の日を引いた日数を返す', () => {
+    expect(daysBetween('2026-11-25', '2026-11-28')).toBe(3)
+    expect(daysBetween('2026-11-28', '2026-11-28')).toBe(0)
+  })
+
+  it('月末と年末をまたいでも数える', () => {
+    expect(daysBetween('2026-11-30', '2026-12-01')).toBe(1)
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1)
+  })
+
+  it('前の日が後なら、負の数を返す', () => {
+    expect(daysBetween('2026-11-29', '2026-11-28')).toBe(-1)
+  })
+})
+
+describe('formatMonthDayWithWeekday', () => {
+  it('月と日と曜日を出す', () => {
+    expect(formatMonthDayWithWeekday('2026-11-28')).toBe('11月28日(土)')
+  })
+})
+
+describe('formatSlashDate', () => {
+  it('月と日を / で区切る', () => {
+    expect(formatSlashDate('2026-01-05')).toBe('1/5')
   })
 })

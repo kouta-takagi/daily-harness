@@ -16,7 +16,8 @@ export type ReportStrategy = {
   id: number
   rating: number | null
   impression: string
-  strategy: Strategy
+  // use_count は、その戦略の評価がある日の数(過去の感想の件数)
+  strategy: Strategy & { use_count: number }
 }
 
 // id が null の日報は、まだ作っていない(何も入れていない日)

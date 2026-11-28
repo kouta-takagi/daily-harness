@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { ROUTES } from '@/app/routes'
 import { STRATEGY_KINDS, StrategyKindIcon, type StrategyKind } from '@/features/strategy'
 import { cn } from '@/shared/ui/cn'
 import { useRemoveReportStrategy, useUpdateReportStrategy } from '../hooks/useDailyReportMutations'
@@ -93,6 +95,12 @@ function StrategyCard({ date, item, tone }: { date: string; item: ReportStrategy
           {strategy.name}
           {strategy.archived_at !== null && <ArchivedLabel />}
         </span>
+        <Link
+          to={ROUTES.strategy(strategy.id)}
+          className="ml-auto inline-flex min-h-11 shrink-0 items-center text-xs whitespace-nowrap text-link no-underline"
+        >
+          {strategy.use_count === 0 ? '初めて使う' : `過去の感想 ${strategy.use_count}件`}
+        </Link>
         <RemoveButton
           name={strategy.name}
           confirmMessage={hasStrategyRecord(item) ? '評価と感想も消えます。' : null}

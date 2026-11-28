@@ -28,7 +28,7 @@ describe('書いた物があるか', () => {
   })
 
   it('戦略は、評価か感想のどちらかがあれば true', () => {
-    const strategy = { id: 1, name: 'カフェで作業する', kind: 'laser' as const, archived_at: null }
+    const strategy = { id: 1, name: 'カフェで作業する', kind: 'laser' as const, archived_at: null, use_count: 0 }
     expect(hasStrategyRecord({ id: 1, rating: null, impression: '', strategy })).toBe(false)
     expect(hasStrategyRecord({ id: 1, rating: 3, impression: '', strategy })).toBe(true)
     expect(hasStrategyRecord({ id: 1, rating: null, impression: 'よかった', strategy })).toBe(true)

@@ -1,10 +1,11 @@
 import { apiClient } from '@/shared/api/client'
-import type { Strategy, StrategyWithMemo } from './types'
+import type { Strategy, StrategyListItem, StrategyUsage, StrategyWithMemo } from './types'
 
 export type StrategyChanges = Partial<Pick<StrategyWithMemo, 'name' | 'kind' | 'memo'>>
 
-export const fetchStrategies = () => apiClient.get<Strategy[]>('/api/strategies')
+export const fetchStrategies = () => apiClient.get<StrategyListItem[]>('/api/strategies')
 export const fetchStrategy = (id: number) => apiClient.get<StrategyWithMemo>(`/api/strategies/${id}`)
+export const fetchStrategyUsage = (id: number) => apiClient.get<StrategyUsage>(`/api/strategies/${id}/usage`)
 export const createStrategy = (strategy: Pick<Strategy, 'name' | 'kind'>) =>
   apiClient.post<StrategyWithMemo>('/api/strategies', { strategy })
 // 2台で別の項目を直しても消し合わないよう、変えた項目だけを送る

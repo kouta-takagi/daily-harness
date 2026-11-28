@@ -67,7 +67,7 @@ describe('pickableStrategies', () => {
   it('押した列の種類で、選び済みでないものを出す', () => {
     const report: DailyReport = {
       ...emptyReport,
-      strategies: [{ id: 10, rating: null, impression: '', strategy: cafe }],
+      strategies: [{ id: 10, rating: null, impression: '', strategy: { ...cafe, use_count: 0 } }],
     }
 
     expect(pickableStrategies(report, [cafe, safe, workout], 'laser', '')).toEqual([safe])
