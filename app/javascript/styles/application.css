@@ -1,27 +1,30 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* 色は全部の画面でここの変数を使う。モックの2版目の色は、画面を作る issue で合わせる */
+/* 色は全部の画面でここの変数を使う。値はモックの2版目に合わせる */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f3f4f6;
+  --foreground: #1c1f24;
+  --card: #ffffff;
+  --card-foreground: #1c1f24;
+  --popover: #ffffff;
+  --popover-foreground: #1c1f24;
+  --primary: #1c1f24;
+  --primary-foreground: #ffffff;
+  --secondary: #e7e9ed;
+  --secondary-foreground: #1c1f24;
+  --muted: #e7e9ed;
+  --muted-foreground: #5b6470;
+  --accent: #eef0fb;
+  --accent-foreground: #1c1f24;
+  --destructive: #b42318;
+  --destructive-background: #fdecea;
+  --border: #dcdfe4;
+  --input: #dcdfe4;
+  --ring: #3346c9;
+  --link: #3346c9;
+  --highlight: #ffe45c;
 }
 
 @theme inline {
@@ -44,9 +47,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-background: var(--destructive-background);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-highlight: var(--highlight);
 }
 
 @layer base {
