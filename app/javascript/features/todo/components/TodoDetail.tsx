@@ -1,9 +1,9 @@
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ROUTES } from '@/app/routes'
+import { ArchiveButton } from '@/shared/archive/ArchiveButton'
 import { useArchiveTodo } from '../hooks/useTodoMutations'
 import type { Todo, TodoGroup } from '../lib/types'
-import { ArchiveTodoButton } from './ArchiveTodoButton'
 import { TodoSettings } from './TodoSettings'
 
 type Props = {
@@ -39,8 +39,8 @@ export function TodoDetail({ todo, groups }: Props) {
           )}
         </div>
         {!archived && (
-          <ArchiveTodoButton
-            todoName={todo.name}
+          <ArchiveButton
+            name={todo.name}
             isPending={archiveTodo.isPending}
             isError={archiveTodo.isError}
             error={archiveTodo.error}
