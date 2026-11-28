@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_130045) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_141651) do
+  create_table "strategies", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.integer "kind", null: false
+    t.text "memo", default: "", null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_strategies_on_user_id"
+  end
+
   create_table "todo_groups", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -40,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_130045) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "strategies", "users"
   add_foreign_key "todo_groups", "users"
   add_foreign_key "todos", "todo_groups"
   add_foreign_key "todos", "users"

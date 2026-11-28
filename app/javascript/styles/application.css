@@ -30,6 +30,10 @@
   --highlight: #ffe45c;
   --divider: #eceef1;
   --faint: #aeb4bd;
+  --laser: #3346c9;
+  --laser-soft: #eef0fb;
+  --charge: #b4500f;
+  --charge-soft: #fcefe5;
 }
 
 @theme inline {
@@ -61,6 +65,10 @@
   --color-highlight: var(--highlight);
   --color-divider: var(--divider);
   --color-faint: var(--faint);
+  --color-laser: var(--laser);
+  --color-laser-soft: var(--laser-soft);
+  --color-charge: var(--charge);
+  --color-charge-soft: var(--charge-soft);
 }
 
 @layer base {

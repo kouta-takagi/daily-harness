@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { Toaster } from 'sonner'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
+import { StrategiesPage } from '@/pages/StrategiesPage'
+import { StrategyPage } from '@/pages/StrategyPage'
 import { TodoPage } from '@/pages/TodoPage'
 import { TodosPage } from '@/pages/TodosPage'
 import { AppLayout } from './AppLayout'
@@ -19,6 +21,8 @@ export function App() {
             <Route path={ROUTES.home} element={<HomePage />} />
             <Route path={ROUTES.todos} element={<TodosPage />} />
             <Route path={ROUTE_PATTERNS.todo} element={<TodoPage />} />
+            <Route path={ROUTES.strategies} element={<StrategiesPage />} />
+            <Route path={ROUTE_PATTERNS.strategy} element={<StrategyPage />} />
           </Route>
           <Route path={ROUTES.login} element={<LoginPage />} />
         </Routes>

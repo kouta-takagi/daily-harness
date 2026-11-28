@@ -1,6 +1,5 @@
-import { useState, type KeyboardEvent } from 'react'
 import { MutationFlashMessage } from '@/shared/flash/MutationFlashMessage'
-import { Input } from '@/shared/ui/input'
+import { NameField } from '@/shared/form/NameField'
 import { Switch } from '@/shared/ui/switch'
 import { useUpdateTodo } from '../hooks/useTodoMutations'
 import { TODO_NAME_MAX, todoNameSchema } from '../lib/schema'
@@ -27,6 +26,8 @@ export function TodoSettings({ todo, groups }: Props) {
         key={todo.name}
         name={todo.name}
         disabled={readOnly}
+        schema={todoNameSchema}
+        maxLength={TODO_NAME_MAX}
         onSave={(name, revert) => updateTodo.mutate({ name }, { onError: revert })}
       />
       <label className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
@@ -53,49 +54,5 @@ export function TodoSettings({ todo, groups }: Props) {
         />
       </label>
     </aside>
-  )
-}
-
-type NameFieldProps = {
-  name: string
-  disabled: boolean
-  onSave: (name: string, revert: () => void) => void
-}
-
-function NameField({ name, disabled, onSave }: NameFieldProps) {
-  const [draft, setDraft] = useState(name)
-  const [error, setError] = useState<string | null>(null)
-
-  function save() {
-    const result = todoNameSchema.safeParse(draft)
-    if (!result.success) {
-      setError(result.error.issues[0].message)
-      return
-    }
-    setError(null)
-    setDraft(result.data)
-    if (result.data !== name) onSave(result.data, () => setDraft(name))
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter') event.currentTarget.blur()
-  }
-
-  return (
-    <label className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
-      名前
-      <Input
-        aria-invalid={error !== null}
-        autoComplete="off"
-        maxLength={TODO_NAME_MAX}
-        disabled={disabled}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={save}
-        onKeyDown={onKeyDown}
-        className="h-11 bg-card text-base text-foreground"
-      />
-      {error && <span className="text-sm text-destructive">{error}</span>}
-    </label>
   )
 }

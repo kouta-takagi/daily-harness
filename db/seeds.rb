@@ -1,4 +1,4 @@
-# 手元で画面を確かめるための、作り物のアカウントとやりたいこと。開発の DB にだけ入れる
+# 手元で画面を確かめるための、作り物のアカウントとやりたいことと戦略。開発の DB にだけ入れる
 return unless Rails.env.development?
 
 user = User.find_by(email: "dev@example.com") ||
@@ -14,4 +14,13 @@ samples.each do |group_name, todos|
   todos.each do |name, routine|
     user.todos.find_or_create_by!(todo_group:, name:) { it.routine = routine }
   end
+end
+
+strategies = {
+  laser: [ "スマホを時間式の金庫に入れる", "カフェで作業する", "通知をすべて切る" ],
+  charge: [ "筋トレをする", "コーヒーを飲む", "画面から目を離して遠くを見る" ]
+}
+
+strategies.each do |kind, names|
+  names.each { |name| user.strategies.find_or_create_by!(name:) { it.kind = kind } }
 end

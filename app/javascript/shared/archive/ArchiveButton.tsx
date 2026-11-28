@@ -13,7 +13,7 @@ import {
 } from '@/shared/ui/dialog'
 
 type Props = {
-  todoName: string
+  name: string
   isPending: boolean
   isError: boolean
   error: unknown
@@ -23,7 +23,7 @@ type Props = {
 
 // 画面からは戻せないので、しまう前に確かめる。
 // しまうとこのボタンは消えるので、保存と保存の後の処理は、消えない親が持つ
-export function ArchiveTodoButton({ todoName, isPending, isError, error, reset, onConfirm }: Props) {
+export function ArchiveButton({ name, isPending, isError, error, reset, onConfirm }: Props) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -35,7 +35,7 @@ export function ArchiveTodoButton({ todoName, isPending, isError, error, reset, 
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>「{todoName}」をしまいますか</DialogTitle>
+          <DialogTitle>「{name}」をしまいますか</DialogTitle>
           <DialogDescription className="whitespace-pre-line">
             {'一覧と、日報で選ぶ一覧から外れます。\n戻す画面はまだありません。'}
           </DialogDescription>
