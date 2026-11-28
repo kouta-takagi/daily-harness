@@ -35,6 +35,7 @@ module DailyHarness
     #
     # 日付と時刻は日本時間で扱う(親 issue #1)。DB には UTC で保存される
     config.time_zone = "Tokyo"
+    config.i18n.default_locale = :ja
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

@@ -3,6 +3,16 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Devise の道は作らず、ログインの画面とログインの API だけを足す。
+  # 新規登録とパスワードの再設定は、メールの送信サービスを入れるまで持たない
+  devise_for :users, skip: :all
+  devise_scope :user do
+    get "login", to: "users/sessions#new", as: :new_user_session
+    scope :api, defaults: { format: :json } do
+      resource :session, only: %i[create destroy], controller: "users/sessions", as: :user_session
+    end
+  end
+
   # API と Rails の仕組みの道以外の、HTML の GET は全部、画面の土台を返す(React の画面の URL を開き直せるようにする)。
   # 末尾の / まで含めて比べ、/apiary のような画面の URL を外さないようにする
   spa_excluded = ->(path) { %w[/api/ /rails/].any? { |prefix| path.start_with?(prefix) } }

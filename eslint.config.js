@@ -20,4 +20,11 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn/ui から写した部品は、部品と一緒に variants や hook も export する。写したまま保つため、ここだけ外す
+    files: ['app/javascript/shared/ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])
