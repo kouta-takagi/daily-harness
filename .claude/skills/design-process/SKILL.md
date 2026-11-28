@@ -1,6 +1,6 @@
 ---
 name: design-process
-description: Use when settling what the daily-harness app should do (要件定義) or designing a feature that adds or changes the data model, storage, or sign-in/sync rules. Defines one grill pass that settles 要件 → 基本設計 → データ設計 → 詳細設計 top-down without stage gates, MUST/WANT/OUT separation, grill conversations in a working file under docs/local/, one adversarial review before writing the issue, writing the Epic and sub issues once at the end and when to split them, when to make a screen mock, and the thin goal file (docs/local/goal/) that points at the issue. Skip for bug fixes, minor edits, single-field additions, and obvious implementations (grill briefly, then build).
+description: Use when starting a child issue of daily-harness that designs a feature that adds or changes the data model, storage, or sign-in/sync rules. Defines one grill pass that settles 要件 → 基本設計 → データ設計 → 詳細設計 top-down without stage gates, MUST/WANT/OUT separation, grill conversations in a working file under docs/local/, one adversarial review before writing the issue, writing the Epic and sub issues once at the end and when to split them, when to make a screen mock, and the thin goal file (docs/local/goal/) that points at the issue. Skip for bug fixes, minor edits, single-field additions, and obvious implementations (grill briefly, then build).
 ---
 
 # 設計プロセス
@@ -10,7 +10,7 @@ description: Use when settling what the daily-harness app should do (要件定�
 
 ## 適用する設計タスク
 
-- アプリ全体の要件定義(最初の1回と、方向を大きく変えるとき)
+- 子 issue に取りかかる時の、機能の要件と設計
 - 記録するデータの形や、保存先の新設や変更
 - ログイン、端末間の同期、外部サービスとのつなぎ方の新設や変更
 
@@ -53,20 +53,18 @@ grill は前提の決まった問いから出すので、段階で区切らな�
 章を飛ばさない。章が空いていることで、決めていない所が見つかる。
 当てはまらない章は「なし」と書くか、テンプレートの指示どおり節ごと消す。
 
-## 最初の要件定義(アプリ全体)
+## アプリ全体の要件定義は、この skill の対象外
 
-最初の1回は、技術スタックと環境構築も 3 章の後に「技術スタック」として決める。
-技術スタックは要件(どの端末で使うか、オフラインで書くか、同期が要るか)から決める。要件より先に決めない。
-決めたら、環境構築を最初の sub issue にする。
-
-元にする資料は `docs/reference/make-time-briefing.md`(本の4ステップと、毎日の振り返りの記録項目)。
+アプリ全体の要件を決めて子 issue に切る段階では、この skill を使わない(2026-11-28 作業者が決定。データ設計まで踏み込んで、範囲がずれた)。
+その段階は、要件と画面と技術スタックを grill で決め、親 issue(概要、進め方、決めたこと、子 issue の一覧、範囲外)に書くところまでにする。
+この skill は、子 issue に取りかかる時に使う。
 
 ## 運用ルール
 
 - 議論は会話で詰め、結論は作業ファイル `docs/local/<作業名>-grill.md` に都度反映する(議論の往き来を可逆にするため)
 - 敵対的レビューの指摘を反映したら、作業ファイルの結論を issue の本文へ移す。issue を作る前と大きく書き換える前に、作業者にタイトルと本文を見せて確認を取る
 - 詰めるときは Skill ツールから `mattpocock-skills:grilling` と `mattpocock-skills:domain-modeling` の2つを呼ぶ
-  - domain-modeling は用語集 `CONTEXT.md` と判断記録 `docs/adr/` をリポジトリ直下に作る(Git 管理)
+  - domain-modeling は用語集 `GLOSSARY.md` と判断記録 `docs/adr/` をリポジトリ直下に作る(Git 管理)
   - 選択肢と自由入力でまとめて答えたいときは `grilling-viz:grilling-viz` を使ってよい
 - 決定は作業者がする。各論点には推奨を1つ付けて出す(選択肢そのものが答えの時だけ、2〜4案を推奨順に並べる)
 - 細目(数値の精度、文字列長など)は提案して作業者のレビューで済ます
@@ -83,12 +81,12 @@ grill は前提の決まった問いから出すので、段階で区切らな�
 
 issue に書く前に1回、反論役のサブエージェントにレビューさせる。
 
-- 渡すもの: 作業ファイル、`CONTEXT.md`、関係する issue の番号、モックがあればそのリンク
+- 渡すもの: 作業ファイル、`GLOSSARY.md`、関係する issue の番号、モックがあればそのリンク
 - 頼むこと: 反論する役として読み、次を探して一覧にする
   - 決めていない所(章が空いている、「など」でぼかしている)
   - 抜けている流れ(書き忘れた日、日付をまたぐ、データが無いとき、端末が違うとき)
   - 要件と設計の間の矛盾
-  - `CONTEXT.md` の言葉と食い違う言葉
+  - `GLOSSARY.md` の言葉と食い違う言葉
 - 返ってきた指摘は、推奨を付けて作業者に見せ、決めてから反映する
 
 ## 画面のモック
@@ -136,7 +134,7 @@ issue に書く前に1回、反論役のサブエージェントにレビュー�
 
 ## 前提
 - 作業ブランチ <ブランチ名>(`origin/main` の最新から切る)
-- 仕様は issue #<番号> の本文と全コメントがすべて。Epic #<番号> と CONTEXT.md も読む
+- 仕様は issue #<番号> の本文と全コメントがすべて。Epic #<番号> と GLOSSARY.md も読む
 - issue と食い違う判断が要るときは止まる
 
 ## 今回だけの事情

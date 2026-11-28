@@ -5,13 +5,11 @@
 
 ## 現在の状況と次の作業
 
-**要件定義の前**。技術スタックも未定。
+要件定義は済み。親 issue #1 に、決めたこと(技術スタック、置き場所など)と子 issue の一覧がある。
+子 issue(#2 から順に)を1つずつ片付ける。取りかかる時に `design-process` skill で詳細を詰める。
 
-1. 要件定義を `design-process` skill で詰める(grill。作業ファイルは `docs/local/`)
-2. 結論を Epic の issue に書き、sub issue に切る(環境構築も sub issue の1つ)
-3. issue を1つずつ片付ける
-
-技術スタックは要件から決める。要件より先に決めない。
+- 技術: Rails ＋ React(TypeScript、vite_rails)、SQLite、Fly.io、Devise
+- 画面のモック(2版目): https://claude.ai/artifact/EGXEt1zY2JDfmp65dzpTkt
 
 ## skill の使い分け
 
@@ -28,5 +26,5 @@
 
 - `docs/reference/`: 元にする資料
 - `docs/local/`: grill の作業ファイル、goal のファイル、PR の画像(Git 管理外)
-- `CONTEXT.md`、`docs/adr/`: 用語集と判断記録(domain-modeling skill が作る)
+- `GLOSSARY.md`、`docs/adr/`: 用語集と判断記録(domain-modeling skill が作る)
 - `.github/ISSUE_TEMPLATE/`: Epic と sub issue のテンプレート
