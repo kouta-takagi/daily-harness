@@ -33,7 +33,8 @@ module DailyHarness
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # 日付と時刻は日本時間で扱う(親 issue #1)。DB には UTC で保存される
+    config.time_zone = "Tokyo"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
