@@ -71,6 +71,25 @@ RSpec.describe DailyReport, type: :model do
       end
     end
 
+    context "日報が無いと読んだ後に、別の端末がその日の日報を作ったとき" do
+      it "一意の索引で止まった後に、できた日報を取り直して書く" do
+        # 2台の書き込みが重なる時を1本の流れで作るため、読んだ直後に別の端末が作った形にする
+        other_device = nil
+        allow(DailyReport).to receive(:find_by).and_wrap_original do |original, *args, **kwargs|
+          next original.call(*args, **kwargs) if other_device
+
+          other_device = create(:daily_report, user:, date: report.date)
+          nil
+        end
+
+        written = user.daily_reports.write(report.date) { it.add_todo!(todo_id: todo.id, kind: :other) }
+
+        expect(written).to eq(other_device)
+        expect(DailyReport.where(user:).count).to eq(1)
+        expect(other_device.daily_report_todos.sole.todo).to eq(todo)
+      end
+    end
+
     context "その日の日報があるとき" do
       it "その日報に書き、日報を増やさない" do
         report.save!
@@ -94,6 +113,14 @@ RSpec.describe DailyReport, type: :model do
 
       expect(report.daily_report_todos.ordered.map(&:todo)).to eq([ first, second ])
       expect(report.daily_report_todos.ordered.map(&:position)).to eq([ 1, 2 ])
+    end
+
+    it "新しいハイライトが保存できなければ、前のハイライトも消さない" do
+      report.add_todo!(todo_id: first.id, kind: :highlight)
+      report.add_todo!(todo_id: second.id, kind: :other)
+
+      expect { report.add_todo!(todo_id: second.id, kind: :highlight) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(report.daily_report_todos.highlight.sole.todo).to eq(first)
     end
 
     it "ハイライトを入れ直すと置き換わる" do

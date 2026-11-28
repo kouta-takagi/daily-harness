@@ -8,6 +8,11 @@ module DailyReportScoped
     rescue_from ActiveRecord::RecordInvalid do |error|
       render "api/shared/errors", locals: { record: error.record }, status: :unprocessable_content
     end
+
+    # 2台から同じ物をほぼ同時に足すと、検証をすり抜けて一意の索引で止まる。古い画面から足した時と同じ 422 にする
+    rescue_from ActiveRecord::RecordNotUnique do
+      render json: { errors: [ "この日報にすでに入っています" ] }, status: :unprocessable_content
+    end
   end
 
   private

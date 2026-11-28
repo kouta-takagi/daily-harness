@@ -3,7 +3,7 @@ class Api::DailyReports::TodosController < ApplicationController
   include DailyReportScoped
 
   def create
-    daily_report = current_user.daily_reports.write(daily_report_date) { it.add_todo!(**new_item_params) }
+    daily_report = current_user.daily_reports.write(daily_report_date) { it.add_todo!(new_item_params) }
     render_daily_report daily_report, status: :created
   end
 

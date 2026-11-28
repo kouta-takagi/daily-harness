@@ -83,6 +83,15 @@ RSpec.describe "日報の項目の API", type: :request do
         expect(response.parsed_body).to eq("errors" => [ "やりたいことはこの日報にすでに入っています" ])
       end
 
+      it "検証をすり抜けて一意の索引で止まったら、422 で文言を返す" do
+        # 2台から同時に足した時の、検証の後の INSERT の衝突は1本の流れでは起こせないので、衝突した形にする
+        allow_any_instance_of(DailyReportTodo).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
+        add(todo.id)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "この日報にすでに入っています" ])
+      end
+
       it "表に無い種類なら、422 を返す" do
         add(todo.id, "maybe")
         expect(response).to have_http_status(:unprocessable_content)

@@ -13,20 +13,28 @@ class DailyReport < ApplicationRecord
   validates :diary, length: { maximum: DIARY_MAX }
   validates :gratitude, length: { maximum: GRATITUDE_MAX }
 
-  # 日報が無ければ作って書く。書いた物が保存できなければ、作った日報も残さない。
-  # 2台から同時にはじめて書いても、一意の索引で1件にまとまる
+  # 日報が無ければ作って書く。書いた物が保存できなければ、作った日報も残さない
   def self.write(date)
     transaction do
-      (find_by(date:) || create_or_find_by!(date:)).tap { yield it }
+      find_or_create_on(date).tap { yield it }
     end
+  end
+
+  # 2台から同時にはじめて書くと、後の側は日付の一意の検証か索引で止まる。止まったら、先の側が作った日報に書く
+  def self.find_or_create_on(date)
+    find_by(date:) || transaction(requires_new: true) { create!(date:) }
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+    find_by!(date:)
   end
 
   # 項目を足す。ハイライトは入れ直すと置き換わり、その他は末尾に付く
   def add_todo!(attributes)
-    item = daily_report_todos.build(attributes)
-    daily_report_todos.highlight.destroy_all if item.highlight?
-    item.position = item.highlight? ? 0 : next_other_position
-    item.save!
+    transaction do
+      item = daily_report_todos.build(attributes)
+      daily_report_todos.highlight.destroy_all if item.highlight?
+      item.position = item.highlight? ? 0 : next_other_position
+      item.save!
+    end
   end
 
   # 表示中の日の戦略のうち、しまっておらず次の日にまだ無いものを、次の日へ写す。
