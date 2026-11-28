@@ -1,0 +1,17 @@
+# 秘密情報
+.env
+.env.*
+!.env.example
+
+# 手元だけの作業ファイル(grill、goal、PR の画像)
+docs/local/
+
+# Claude Code の手元設定
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS / エディタ
+.DS_Store
+.idea/
+.vscode/
+*.swp
