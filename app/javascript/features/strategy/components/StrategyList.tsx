@@ -91,7 +91,7 @@ function StrategyCard({ strategy, today }: { strategy: StrategyListItem; today: 
 function AverageBar({ rating, kind }: { rating: number; kind: StrategyKind }) {
   return (
     <span className="flex items-center gap-2.5">
-      <svg aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e7e9ed]">
+      <svg aria-hidden="true" className="h-1.5 w-0 flex-1 overflow-hidden rounded-full bg-[#e7e9ed]">
         <rect
           width={`${(rating / 5) * 100}%`}
           height="100%"
