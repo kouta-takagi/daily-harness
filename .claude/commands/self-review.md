@@ -34,9 +34,9 @@ Agent ツールで以下のエージェントを**同一メッセージ内で並
 各エージェントは、**自分の担当パスに絞って `git diff` を自分で実行**する。例(データと保存):
 
 ```
-git diff <BASE>...HEAD -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/'
-git diff -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/'
-git diff --staged -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/'
+git diff <BASE>...HEAD -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/' ':!app/views/**/*.erb'
+git diff -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/' ':!app/views/**/*.erb'
+git diff --staged -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascript/' ':!app/views/**/*.erb'
 ```
 
 各エージェントの prompt には次を含める。
@@ -50,7 +50,7 @@ git diff --staged -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascrip
 
 ### Agent #1: データと保存
 
-担当パス: `app/ lib/ db/ config/ Gemfile Gemfile.lock`(`app/javascript/` は除く。`':!app/javascript/'` を末尾に足す)
+担当パス: `app/ lib/ db/ config/ Gemfile Gemfile.lock`(`app/javascript/` と ERB は除く。`':!app/javascript/' ':!app/views/**/*.erb'` を末尾に足す。jbuilder はこちらで見る)
 
 1. **他の人のデータに届かないか(原則 high)**: 記録を、ログインした人の関連からたどって引いているか(`Want.find` のように全員の行から引いていないか)。画面から来た id が指す先(日報のハイライトが指すやりたいこと、など)を、同じ人のものか確かめているか。門番(`authenticate_user!`)の無い controller や action が無いか
 2. **データを失う恐れ(原則 high)**: 保存の失敗を握りつぶしていないか(`save` の戻り値を見ていない、など)。上書きで前の記録が消えないか。2台から同じ欄を直したとき、あとに保存したほうが残り、別の欄が消えないか
@@ -65,7 +65,7 @@ git diff --staged -- app/ lib/ db/ config/ Gemfile Gemfile.lock ':!app/javascrip
 
 ### Agent #2: 画面
 
-担当パス: `app/javascript/`(`*.test.ts`、`*.test.tsx` は除く)と `app/views/`
+担当パス: `app/javascript/`(`*.test.ts`、`*.test.tsx` は除く)と `app/views/` の ERB(`app/views/**/*.erb`。jbuilder は Agent #1 が見る)
 
 1. **XSS(原則 high)**: `dangerouslySetInnerHTML`、`innerHTML`、ERB の `raw` / `html_safe` で、利用者が書いた文字列を HTML として入れていないか
 2. **API の呼び方**: `fetch` を直接呼んでいないか(`shared/api/client.ts` を通す)。`useEffect` と `useState` で取ってきていないか。queryKey を直書きしていないか。保存の後の無効化の漏れ(`frontend-conventions`)

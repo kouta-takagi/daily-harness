@@ -8,6 +8,8 @@ description: Use when writing or editing the React screens under app/javascript/
 carat と、そこから移した仕事のリポジトリの規約を、個人開発向けに移植したもの。
 キー名と JSON の形は仕事のリポジトリに、それ以外の多くは carat に合わせた。
 
+例に出す機能やモデルの名前(`want`、`Want` など)は説明のための仮のもので、実際の名前は各 issue のデータ設計で決める。
+
 ## 構成
 
 - React 19、React Router、TypeScript(strict)、Vite(vite_rails)
@@ -131,7 +133,7 @@ URL や props から受けた id で取るときは、`enabled: Number.isInteger
 
 ## ページごと移るとき
 
-- ログイン、ログアウト、パスワードの変更の後は、サーバーが返す `redirect_url` へ、`shared/lib/navigation.ts` の関数でページごと移る。`window.location` に直接渡さない(同じサイトかを確かめずに移ると、外のサイトへ送られる穴になる)。ログインで CSRF トークンが作り直されるため、React の中で移ると、次の送信が古いトークンで断られる
+- ログイン画面を React で作るとき(作り方は #5 で決める)は、ログイン、ログアウト、パスワードの変更の後に、サーバーが返す `redirect_url` へ、`shared/lib/navigation.ts` の関数でページごと移る。`window.location` に直接渡さない(同じサイトかを確かめずに移ると、外のサイトへ送られる穴になる)。ログインで CSRF トークンが作り直されるため、React の中で移ると、次の送信が古いトークンで断られる
 - React の画面どうしは `react-router` の `Link` で移る
 
 ## 画面を開いてよいか

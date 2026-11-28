@@ -8,6 +8,8 @@ description: Use when writing, editing, or reviewing Ruby/Rails code in daily-ha
 別のプロジェクト(carat と、そこから移した仕事のリポジトリ)の規約を、個人開発向けに移植したもの。
 **Transaction Script 禁止 / Service Object 禁止 / Rich Domain Model 派**。
 
+例に出すモデルや列の名前(`Want`、`highlight_want_id` など)は説明のための仮のもので、実際の名前は各 issue のデータ設計で決める。
+
 ## 基本方針
 
 - `app/services/` を作らない(Service / Manager / Command クラス全般禁止)
@@ -86,8 +88,6 @@ def highlight_not_completed
 end
 ```
 
-例の名前は説明のための仮のもので、実際のモデル名は各 issue のデータ設計で決める。
-
 **Why**: 検証単位で `validate` を分けると、メソッド名がそのまま仕様になり、どの不変条件を守っているかを一覧で追える。spec も検証ごとに独立して書ける。
 
 ## NG サイン(自己チェック)
@@ -115,7 +115,7 @@ JSON、ID、URL は **Rails の標準**に合わせ、画面の側を合わせ�
 - キーは snake_case のまま返し、画面も snake_case で読む。Rails と画面の間でキーを変換しない(変換の漏れで、値が黙って捨てられるため)
 - ID は Rails 標準の整数の `id`。URL は Rails の CRUD ルーティング(`resources`)
 - 保存できなかったら 422 で `{ "errors": record.errors.full_messages }` を返す。文言は日本語で、画面はそのまま出す。門番の応答(401、CSRF の 422)の形は変えない
-- ログインのように、成功の後にページごと移るときは `{ "redirect_url": ... }` を返す
+- ログイン画面を React で作るとき(作り方は #5 で決める)は、ログインのように成功の後にページごと移る API は `{ "redirect_url": ... }` を返す
 
 ## 自分のデータだけを見せる
 
