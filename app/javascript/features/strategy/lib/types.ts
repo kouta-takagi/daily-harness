@@ -7,6 +7,6 @@ export type Strategy = {
   archived_at: string | null
 }
 
-export type StrategyDetail = Strategy & {
+export type StrategyWithMemo = Strategy & {
   memo: string
 }

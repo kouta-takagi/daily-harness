@@ -1,14 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { updateStrategy } from '../../lib/api'
-import type { StrategyDetail } from '../../lib/types'
+import type { StrategyWithMemo } from '../../lib/types'
 import { StrategySettings } from '../StrategySettings'
 
 vi.mock('../../lib/api', () => ({ updateStrategy: vi.fn() }))
 
-const strategy: StrategyDetail = { id: 1, name: 'カフェで作業する', kind: 'laser', memo: '', archived_at: null }
+const strategy: StrategyWithMemo = { id: 1, name: 'カフェで作業する', kind: 'laser', memo: '', archived_at: null }
 
-function renderSettings(target: StrategyDetail) {
+function renderSettings(target: StrategyWithMemo) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <StrategySettings strategy={target} />

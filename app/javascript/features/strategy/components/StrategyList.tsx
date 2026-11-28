@@ -19,7 +19,7 @@ export function StrategyList({ strategies }: Props) {
       </div>
 
       <div className="grid items-start gap-5 md:grid-cols-2">
-        {groupByKind(strategies).map(({ kind, label, hint, strategies }) => (
+        {groupByKind(strategies).map(({ kind, label, hint, strategies: items }) => (
           <section
             key={kind}
             aria-label={label}
@@ -29,11 +29,11 @@ export function StrategyList({ strategies }: Props) {
               <h2 className={cn('text-base font-bold', kind === 'laser' ? 'text-laser' : 'text-charge')}>{label}</h2>
               <span className="text-xs text-muted-foreground">{hint}</span>
             </div>
-            {strategies.length === 0 ? (
+            {items.length === 0 ? (
               <p className="rounded-[10px] bg-card px-4 py-6 text-center text-sm text-muted-foreground">まだありません</p>
             ) : (
               <ul className="flex flex-col gap-2">
-                {strategies.map((strategy) => (
+                {items.map((strategy) => (
                   <li key={strategy.id}>
                     <Link
                       to={ROUTES.strategy(strategy.id)}

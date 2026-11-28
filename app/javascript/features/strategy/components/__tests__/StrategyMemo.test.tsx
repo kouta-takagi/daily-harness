@@ -2,14 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { ApiError } from '@/shared/api/client'
 import { updateStrategy } from '../../lib/api'
-import type { StrategyDetail } from '../../lib/types'
+import type { StrategyWithMemo } from '../../lib/types'
 import { StrategyMemo } from '../StrategyMemo'
 
 vi.mock('../../lib/api', () => ({ updateStrategy: vi.fn() }))
 
-const strategy: StrategyDetail = { id: 1, name: 'カフェで作業する', kind: 'laser', memo: 'コメダ: 電源あり', archived_at: null }
+const strategy: StrategyWithMemo = { id: 1, name: 'カフェで作業する', kind: 'laser', memo: 'コメダ: 電源あり', archived_at: null }
 
-function renderMemo(target: StrategyDetail) {
+function renderMemo(target: StrategyWithMemo) {
   const view = render(
     <QueryClientProvider client={new QueryClient()}>
       <StrategyMemo strategy={target} />
@@ -17,7 +17,7 @@ function renderMemo(target: StrategyDetail) {
   )
   return {
     memo: () => screen.getByRole('textbox', { name: '戦略メモ' }),
-    rerender: (next: StrategyDetail) =>
+    rerender: (next: StrategyWithMemo) =>
       view.rerender(
         <QueryClientProvider client={new QueryClient()}>
           <StrategyMemo strategy={next} />

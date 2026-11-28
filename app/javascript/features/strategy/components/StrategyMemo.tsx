@@ -2,10 +2,10 @@ import { useId, useState } from 'react'
 import { MutationFlashMessage } from '@/shared/flash/MutationFlashMessage'
 import { useUpdateStrategy } from '../hooks/useStrategyMutations'
 import { STRATEGY_MEMO_MAX, strategyMemoSchema } from '../lib/schema'
-import type { StrategyDetail } from '../lib/types'
+import type { StrategyWithMemo } from '../lib/types'
 
 type Props = {
-  strategy: StrategyDetail
+  strategy: StrategyWithMemo
 }
 
 // 戦略メモ。欄を離れた時に保存する。
@@ -49,7 +49,7 @@ export function StrategyMemo({ strategy }: Props) {
         onChange={(event) => setDraft(event.target.value)}
         onBlur={save}
         placeholder={readOnly ? undefined : '感想から分かったことを書く'}
-        className="field-sizing-content min-h-64 w-full resize-none rounded-lg bg-card bg-[repeating-linear-gradient(transparent_0,transparent_31px,var(--border)_31px,var(--border)_32px)] bg-local px-3.5 py-1 text-[15px] leading-8 text-foreground outline-none placeholder:text-faint focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:ring-2 aria-invalid:ring-destructive"
+        className="field-sizing-content min-h-64 w-full resize-none rounded-lg bg-card bg-[repeating-linear-gradient(transparent_0,transparent_31px,var(--border)_31px,var(--border)_32px)] bg-local px-3.5 py-1 text-base leading-8 md:text-[15px] text-foreground outline-none placeholder:text-faint focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:ring-2 aria-invalid:ring-destructive"
       />
       {error && <span className="text-sm text-destructive">{error}</span>}
     </section>

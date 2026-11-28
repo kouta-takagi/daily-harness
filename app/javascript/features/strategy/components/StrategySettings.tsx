@@ -3,11 +3,11 @@ import { MutationFlashMessage } from '@/shared/flash/MutationFlashMessage'
 import { NameField } from '@/shared/form/NameField'
 import { useUpdateStrategy } from '../hooks/useStrategyMutations'
 import { STRATEGY_NAME_MAX, strategyNameSchema } from '../lib/schema'
-import type { StrategyDetail } from '../lib/types'
+import type { StrategyWithMemo } from '../lib/types'
 import { StrategyKindPicker } from './StrategyKindPicker'
 
 type Props = {
-  strategy: StrategyDetail
+  strategy: StrategyWithMemo
 }
 
 // 詳細の設定(名前と種類)。ボタンを押さずに、変えた項目だけを保存する

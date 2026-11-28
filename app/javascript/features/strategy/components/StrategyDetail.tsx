@@ -5,13 +5,13 @@ import { ArchiveButton } from '@/shared/archive/ArchiveButton'
 import { cn } from '@/shared/ui/cn'
 import { useArchiveStrategy } from '../hooks/useStrategyMutations'
 import { strategyKindLabel } from '../lib/kinds'
-import type { StrategyDetail as StrategyDetailData } from '../lib/types'
+import type { StrategyWithMemo } from '../lib/types'
 import { StrategyKindIcon } from './StrategyKindIcon'
 import { StrategyMemo } from './StrategyMemo'
 import { StrategySettings } from './StrategySettings'
 
 type Props = {
-  strategy: StrategyDetailData
+  strategy: StrategyWithMemo
 }
 
 export function StrategyDetail({ strategy }: Props) {

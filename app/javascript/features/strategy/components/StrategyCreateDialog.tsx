@@ -24,7 +24,7 @@ export function StrategyCreateDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>戦略を登録</DialogTitle>
-          <DialogDescription className="sr-only">名前と種類を選んで登録します</DialogDescription>
+          <DialogDescription className="sr-only">名前を入力し、種類を選んで登録します</DialogDescription>
         </DialogHeader>
         <StrategyCreateForm onDone={() => setOpen(false)} />
       </DialogContent>

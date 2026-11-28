@@ -2,14 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { archiveStrategy, fetchStrategies } from '../../lib/api'
-import type { StrategyDetail as StrategyDetailData } from '../../lib/types'
+import type { StrategyWithMemo } from '../../lib/types'
 import { StrategyDetail } from '../StrategyDetail'
 
 vi.mock('../../lib/api', () => ({ archiveStrategy: vi.fn(), fetchStrategies: vi.fn() }))
 
-const strategy: StrategyDetailData = { id: 1, name: 'カフェで作業する', kind: 'charge', memo: '', archived_at: null }
+const strategy: StrategyWithMemo = { id: 1, name: 'カフェで作業する', kind: 'charge', memo: '', archived_at: null }
 
-function renderDetail(target: StrategyDetailData) {
+function renderDetail(target: StrategyWithMemo) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/strategies/1']}>
