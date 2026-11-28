@@ -4,6 +4,7 @@ ja:
       user: アカウント
       todo_group: グループ
       todo: やりたいこと
+      strategy: 戦略
     attributes:
       user:
         email: メールアドレス
@@ -14,12 +15,17 @@ ja:
       todo:
         name: 名前
         todo_group: グループ
+      strategy:
+        name: 名前
+        kind: 種類
+        memo: 戦略メモ
   errors:
     format: "%{attribute}%{message}"
     messages:
       blank: を入力してください
       required: を選んでください
       invalid: は正しい形で入力してください
+      inclusion: は一覧から選んでください
       taken: はすでに使われています
       too_short: は%{count}文字以上で入力してください
       too_long: は%{count}文字以内で入力してください
