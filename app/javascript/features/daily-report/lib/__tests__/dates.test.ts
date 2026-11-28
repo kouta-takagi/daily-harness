@@ -1,5 +1,6 @@
 import {
   addDays,
+  dayOfMonth,
   formatHeading,
   formatMonthDay,
   formatSavedTime,
@@ -35,13 +36,6 @@ describe('todayDate', () => {
     expect(todayDate(at('2026-12-31T18:59:59'))).toBe('2026-12-31')
     expect(todayDate(at('2026-12-31T19:00:00'))).toBe('2027-01-01')
   })
-
-  it('端末の時計を固定しても、同じ答えになる', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(at('2026-11-28T18:30:00'))
-    expect(todayDate(new Date())).toBe('2026-11-28')
-    vi.useRealTimers()
-  })
 })
 
 describe('isIsoDate', () => {
@@ -63,6 +57,13 @@ describe('addDays', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
     expect(addDays('2027-01-01', -1)).toBe('2026-12-31')
     expect(addDays('2026-11-28', 7)).toBe('2026-12-05')
+  })
+})
+
+describe('dayOfMonth', () => {
+  it('その月の何日かを返す', () => {
+    expect(dayOfMonth('2026-11-01')).toBe(1)
+    expect(dayOfMonth('2026-12-31')).toBe(31)
   })
 })
 

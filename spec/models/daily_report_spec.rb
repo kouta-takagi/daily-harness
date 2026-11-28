@@ -25,6 +25,11 @@ RSpec.describe DailyReport, type: :model do
       expect(report).not_to be_valid
     end
 
+    it "DB の索引でも、同じアカウントの同じ日付を止める" do
+      create(:daily_report, user:, date: report.date)
+      expect { report.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
     it "別のアカウントに同じ日付があっても valid" do
       create(:daily_report, date: report.date)
       expect(report).to be_valid
@@ -72,7 +77,7 @@ RSpec.describe DailyReport, type: :model do
     end
 
     context "日報が無いと読んだ後に、別の端末がその日の日報を作ったとき" do
-      it "一意の索引で止まった後に、できた日報を取り直して書く" do
+      it "日付の一意の検証で止まった後に、できた日報を取り直して書く" do
         # 2台の書き込みが重なる時を1本の流れで作るため、読んだ直後に別の端末が作った形にする
         other_device = nil
         allow(DailyReport).to receive(:find_by).and_wrap_original do |original, *args, **kwargs|
@@ -86,6 +91,26 @@ RSpec.describe DailyReport, type: :model do
 
         expect(written).to eq(other_device)
         expect(DailyReport.where(user:).count).to eq(1)
+        expect(other_device.daily_report_todos.sole.todo).to eq(todo)
+      end
+    end
+
+    context "日付の検証を通った後に、別の端末が同じ日付の日報を作ったとき" do
+      it "一意の索引で止まった後に、できた日報を取り直して書く" do
+        # 検証と INSERT の間に割り込まれた形は1本の流れでは作れないので、INSERT で衝突した形にする
+        other_device = create(:daily_report, user:, date: report.date)
+        first_lookup = true
+        allow(DailyReport).to receive(:find_by).and_wrap_original do |original, *args, **kwargs|
+          next original.call(*args, **kwargs) unless first_lookup
+
+          first_lookup = false
+          nil
+        end
+        allow(DailyReport).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique)
+
+        written = user.daily_reports.write(report.date) { it.add_todo!(todo_id: todo.id, kind: :other) }
+
+        expect(written).to eq(other_device)
         expect(other_device.daily_report_todos.sole.todo).to eq(todo)
       end
     end
@@ -190,6 +215,13 @@ RSpec.describe DailyReport, type: :model do
       create(:daily_report_todo, daily_report: later)
 
       expect(report.previous).to eq(with_item)
+    end
+
+    it "表示中の日と同じ日付の日報は、前回にしない" do
+      report.save!
+      create(:daily_report_todo, daily_report: report)
+
+      expect(report.previous).to be_nil
     end
 
     it "他の人の日報は見ない" do

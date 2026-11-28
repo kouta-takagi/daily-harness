@@ -110,10 +110,10 @@ RSpec.describe "日報で使う戦略の API", type: :request do
 
       it "他の人の行の id なら、404 を返し、変えない" do
         report
-        change_item(others_item, { impression: "書き換え" })
+        change_item(others_item, { rating: 1, impression: "書き換え" })
 
         expect(response).to have_http_status(:not_found)
-        expect(others_item.reload.impression).to eq("人の")
+        expect(others_item.reload).to have_attributes(rating: nil, impression: "人の")
       end
     end
   end
@@ -136,6 +136,11 @@ RSpec.describe "日報で使う戦略の API", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["strategies"]).to eq([])
+      end
+
+      it "日報が無い日なら、404 を返し、外さない" do
+        expect { delete "/api/daily_reports/2026-11-29/strategies/#{item.id}", as: :json }.not_to change(DailyReportStrategy, :count)
+        expect(response).to have_http_status(:not_found)
       end
 
       it "他の人の行の id なら、404 を返し、外さない" do

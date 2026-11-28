@@ -30,9 +30,12 @@ RSpec.describe "日報の API", type: :request do
         expect(response.parsed_body).to eq([ { "date" => "2026-11-22" }, { "date" => "2026-11-28" } ])
       end
 
-      it "期間の形がおかしければ 400 を返す" do
-        get "/api/daily_reports", params: { from: "2026-11", to: "2026-11-28" }
-        expect(response).to have_http_status(:bad_request)
+      it "期間の形がおかしいか、暦に無い日付か、無ければ 400 を返す" do
+        [ { from: "2026-11", to: "2026-11-28" }, { from: "2026-02-30", to: "2026-03-01" }, { to: "2026-11-28" } ].each do |params|
+          sign_in user
+          get("/api/daily_reports", params:)
+          expect(response).to have_http_status(:bad_request)
+        end
       end
     end
   end
@@ -157,6 +160,20 @@ RSpec.describe "日報の API", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.parsed_body).to eq("errors" => [ "感謝は1000文字以内で入力してください" ])
+      end
+
+      it "形のおかしい日付なら、404 を返し、日報を作らない" do
+        expect { patch "/api/daily_reports/2026-13-40", params: { daily_report: { diary: "日記" } }, as: :json }
+          .not_to change(DailyReport, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "日記と感謝はリクエストのログに出さない" do
+        filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+        filtered = filter.filter("daily_report" => { "diary" => "日記", "gratitude" => "感謝" },
+          "daily_report_todo" => { "memo" => "メモ" }, "daily_report_strategy" => { "impression" => "感想" })
+
+        expect(filtered.to_s).not_to include("日記", "感謝", "メモ", "感想")
       end
 
       it "他の人の同じ日付の日報は変えない" do

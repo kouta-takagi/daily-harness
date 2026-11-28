@@ -92,6 +92,12 @@ RSpec.describe "日報の項目の API", type: :request do
         expect(response.parsed_body).to eq("errors" => [ "この日報にすでに入っています" ])
       end
 
+      it "形のおかしい日付なら、404 を返し、日報を作らない" do
+        expect { post "/api/daily_reports/2026-13-40/todos", params: { daily_report_todo: { todo_id: todo.id, kind: "other" } }, as: :json }
+          .not_to change(DailyReport, :count)
+        expect(response).to have_http_status(:not_found)
+      end
+
       it "表に無い種類なら、422 を返す" do
         add(todo.id, "maybe")
         expect(response).to have_http_status(:unprocessable_content)
@@ -152,6 +158,14 @@ RSpec.describe "日報の項目の API", type: :request do
         item.destroy!
         change_item(item, { result: "done" })
         expect(response).to have_http_status(:not_found)
+      end
+
+      it "日報が無い日なら、404 を返し、日報を作らない" do
+        item
+        expect { patch "/api/daily_reports/2026-11-29/todos/#{item.id}", params: { daily_report_todo: { memo: "床" } }, as: :json }
+          .not_to change(DailyReport, :count)
+        expect(response).to have_http_status(:not_found)
+        expect(item.reload.memo).to eq("")
       end
 
       it "他の人の項目の id なら、404 を返し、変えない" do
@@ -229,11 +243,18 @@ RSpec.describe "日報の項目の API", type: :request do
       end
 
       it "他の人の項目の id なら、404 を返し、動かさない" do
-        others_item
+        others_first = create(:daily_report_todo, daily_report: others_report, position: 1)
+        others_item.update!(position: 2)
         move(others_item, "up")
 
         expect(response).to have_http_status(:not_found)
-        expect(others_item.reload.position).to eq(others_item.position)
+        expect(others_report.daily_report_todos.other.ordered.pluck(:id)).to eq([ others_first.id, others_item.id ])
+      end
+
+      it "日報が無い日なら、404 を返し、日報を作らない" do
+        expect { patch "/api/daily_reports/2026-11-29/todos/#{first.id}/position", params: { direction: "up" }, as: :json }
+          .not_to change(DailyReport, :count)
+        expect(response).to have_http_status(:not_found)
       end
     end
   end

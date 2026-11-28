@@ -26,7 +26,8 @@ class DailyReportTodo < ApplicationRecord
   # 隣のその他と入れ替える。並びは (position, id) の順なので、同じ position が並んでいても動くよう、振り直してから入れ替える
   def move(direction)
     siblings = daily_report.daily_report_todos.other.ordered.includes(:todo).to_a
-    index = siblings.index(self)
+    # 並べ替えている間に、別の端末がこの行を外した
+    index = siblings.index(self) or raise ActiveRecord::RecordNotFound
     target = index + { "up" => -1, "down" => 1 }.fetch(direction.to_s, 0)
     return if target == index || target.negative? || target >= siblings.size
 

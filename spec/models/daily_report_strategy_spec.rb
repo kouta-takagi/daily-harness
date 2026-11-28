@@ -23,6 +23,11 @@ RSpec.describe DailyReportStrategy, type: :model do
       expect(item.errors.full_messages).to eq([ "戦略はこの日報にすでに入っています" ])
     end
 
+    it "DB の索引でも、同じ日報の同じ戦略を止める" do
+      create(:daily_report_strategy, daily_report: report, strategy:)
+      expect { item.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
     it "他の人の戦略なら invalid" do
       item.strategy = create(:strategy)
       expect(item).not_to be_valid

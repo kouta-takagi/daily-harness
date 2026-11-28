@@ -37,13 +37,8 @@ function useWriteDailyReport<V>(
     mutationFn,
     onSuccess: (report, variables) => {
       // 今終わったこの書き込みも、まだ数に入っている
-      if (queryClient.isMutating({ mutationKey }) > 1) {
-        overlappedDates.add(date)
-      } else if (overlappedDates.delete(date)) {
-        void queryClient.invalidateQueries({ queryKey: mutationKey })
-      } else {
-        queryClient.setQueryData(dailyReportKeys.detail(report.date), report)
-      }
+      if (queryClient.isMutating({ mutationKey }) > 1) overlappedDates.add(date)
+      else if (!overlappedDates.has(date)) queryClient.setQueryData(dailyReportKeys.detail(report.date), report)
       // 週の帯の点は、日報ができた時に変わる
       void queryClient.invalidateQueries({ queryKey: dailyReportKeys.lists() })
       // 項目の結果で完了が変わり、やりたいことの一覧に出るものが変わる
@@ -51,6 +46,12 @@ function useWriteDailyReport<V>(
       status.saved()
     },
     onError: status.failed,
+    // 重なった書き込みの最後の1つが終わったら、成功でも失敗でも取り直す
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey }) <= 1 && overlappedDates.delete(date)) {
+        void queryClient.invalidateQueries({ queryKey: mutationKey })
+      }
+    },
   })
 }
 

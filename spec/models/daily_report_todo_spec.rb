@@ -23,6 +23,11 @@ RSpec.describe DailyReportTodo, type: :model do
       expect(item.errors.full_messages).to eq([ "やりたいことはこの日報にすでに入っています" ])
     end
 
+    it "DB の索引でも、同じ日報の同じやりたいことを止める" do
+      create(:daily_report_todo, daily_report: report, todo:)
+      expect { item.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
     it "別の日報に同じやりたいことがあっても valid" do
       create(:daily_report_todo, daily_report: create(:daily_report, user:), todo:)
       expect(item).to be_valid
@@ -123,6 +128,12 @@ RSpec.describe DailyReportTodo, type: :model do
       first.move(:up)
       third.move(:down)
       expect(order).to eq([ first, second, third ])
+    end
+
+    it "動かしている間に、別の端末がその行を外していたら、無い行として止める" do
+      stale = DailyReportTodo.find(second.id)
+      second.destroy!
+      expect { stale.move(:up) }.to raise_error(ActiveRecord::RecordNotFound)
     end
 
     it "同じ position が並んでいても動く" do

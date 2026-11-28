@@ -10,10 +10,11 @@ export const emptyReport: DailyReport = {
   id: null, date: '2026-11-28', diary: '', gratitude: '', todos: [], strategies: [], previous: null,
 }
 
-// 日報の画面の部品を、保存の状態と下の帯と一緒に描く
-export function renderInReport(ui: ReactNode, { onNextDay = () => {} } = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
-  return render(
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+
+// 日報の画面の部品を、保存の状態と下の帯で包む。描き直す時も、同じ包みで渡す
+export function withReport(ui: ReactNode, { onNextDay = () => {} } = {}) {
+  return (
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
         <SaveStatusProvider date="2026-11-28">
@@ -21,6 +22,11 @@ export function renderInReport(ui: ReactNode, { onNextDay = () => {} } = {}) {
           <SaveBar isCarrying={false} onNextDay={onNextDay} />
         </SaveStatusProvider>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
+}
+
+export function renderInReport(ui: ReactNode, options: { onNextDay?: () => void } = {}) {
+  queryClient.clear()
+  return render(withReport(ui, options))
 }

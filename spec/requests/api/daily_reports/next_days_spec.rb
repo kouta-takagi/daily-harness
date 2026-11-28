@@ -61,8 +61,12 @@ RSpec.describe "明日の計画を書く API", type: :request do
     it "他の人の同じ日付の日報の戦略は写さない" do
       others = create(:daily_report, date: "2026-11-28")
       others.daily_report_strategies.create!(strategy: create(:strategy, user: others.user))
+      report.daily_report_strategies.create!(strategy: rated)
 
-      expect { carry_over }.not_to change(DailyReport, :count)
+      carry_over
+
+      expect(response.parsed_body["strategies"].map { it["strategy"]["id"] }).to eq([ rated.id ])
+      expect(others.user.daily_reports.where(date: "2026-11-29")).not_to exist
     end
   end
 end
