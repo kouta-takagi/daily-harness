@@ -6,7 +6,7 @@ json.todos @daily_report.daily_report_todos.ordered.includes(:todo) do |item|
 end
 
 strategy_items = @daily_report.daily_report_strategies.order(:id).includes(:strategy)
-# 戦略の行の「過去の感想 N件」
+# 戦略ごとの、評価がある日の数
 usages = Strategy::Usage.index_by_strategy(strategy_items.map(&:strategy))
 json.strategies strategy_items do |item|
   json.extract! item, :id, :rating, :impression

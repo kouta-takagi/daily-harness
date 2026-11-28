@@ -56,6 +56,12 @@ describe('chartRecords', () => {
     expect(chart.at(-1)?.id).toBe(31)
   })
 
+  it('ちょうど30回なら、全部を古い順にする', () => {
+    const newestFirst = Array.from({ length: 30 }, (_, index) => record(30 - index))
+
+    expect(chartRecords(newestFirst).map((item) => item.id)).toEqual(Array.from({ length: 30 }, (_, index) => index + 1))
+  })
+
   it('30回に満たなければ、全部を古い順にする', () => {
     expect(chartRecords([record(3), record(1)]).map((item) => item.id)).toEqual([1, 3])
   })
