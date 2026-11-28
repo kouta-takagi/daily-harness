@@ -2,11 +2,18 @@ ja:
   activerecord:
     models:
       user: アカウント
+      todo_group: グループ
+      todo: やりたいこと
     attributes:
       user:
         email: メールアドレス
         password: パスワード
         password_confirmation: パスワード(確認)
+      todo_group:
+        name: グループの名前
+      todo:
+        name: 名前
+        todo_group: グループ
   errors:
     format: "%{attribute}%{message}"
     messages:
