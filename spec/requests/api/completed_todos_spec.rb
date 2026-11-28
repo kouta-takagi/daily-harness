@@ -43,6 +43,14 @@ RSpec.describe "完了したやりたいことの API", type: :request do
         expect(response.parsed_body.first.keys).to contain_exactly("id", "name", "routine", "todo_group_id", "archived_at", "done_on")
       end
 
+      it "同じ日に「やった」になったものは、後に登録したものを先に返す" do
+        record_all(user, [ [ early, Date.new(2026, 11, 20), :done ], [ late, Date.new(2026, 11, 20), :done ] ])
+
+        get "/api/completed_todos", as: :json
+
+        expect(response.parsed_body.pluck("id")).to eq([ late.id, early.id ])
+      end
+
       it "完了していないもの、ルーチン、しまったものは返さない" do
         partial = create(:todo, user:, todo_group:)
         routine = create(:todo, user:, todo_group:, routine: true)

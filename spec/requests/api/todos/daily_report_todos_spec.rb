@@ -53,6 +53,12 @@ RSpec.describe "やりたいことの日報での記録の API", type: :request 
 
         expect(response).to have_http_status(:not_found)
       end
+
+      it "無いやりたいことを指すと 404 を返す" do
+        get "/api/todos/#{Todo.maximum(:id).to_i + 1}/daily_report_todos", as: :json
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 end

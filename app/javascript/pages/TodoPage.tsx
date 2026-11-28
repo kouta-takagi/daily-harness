@@ -23,7 +23,8 @@ export function TodoPage() {
   const records = useTodoRecords(id)
 
   if (!Number.isInteger(id)) return <NotFound />
-  if (todo.error instanceof ApiError && todo.error.status === 404) return <NotFound />
+  // 記録の 404 が、やりたいことの 404 より先に届くこともある
+  if ([todo.error, records.error].some((error) => error instanceof ApiError && error.status === 404)) return <NotFound />
   if (todo.isError || groups.isError || records.isError) {
     return <FlashMessage messages={extractErrorMessages(todo.error ?? groups.error ?? records.error)} />
   }

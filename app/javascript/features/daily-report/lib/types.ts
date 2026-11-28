@@ -41,7 +41,3 @@ export type TodoRecord = {
   result: DailyReportResult | null
   memo: string
 }
-
-export type CompletedTodo = Todo & {
-  done_on: string
-}

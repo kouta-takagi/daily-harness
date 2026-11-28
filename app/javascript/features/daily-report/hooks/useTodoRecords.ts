@@ -1,14 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { todoKeys } from '@/features/todo'
-import { fetchCompletedTodos, fetchTodoRecords } from '../lib/api'
+import { fetchDailyReport, fetchTodoRecords } from '../lib/api'
 import { dailyReportKeys } from '../lib/queryKeys'
 import { todayTodoMarks } from '../lib/todoRecords'
-import { useDailyReport } from './useDailyReport'
 import { useToday } from './useToday'
-
-export function useCompletedTodos() {
-  return useQuery({ queryKey: todoKeys.completedList(), queryFn: fetchCompletedTodos })
-}
 
 export function useTodoRecords(todoId: number) {
   return useQuery({
@@ -20,8 +14,12 @@ export function useTodoRecords(todoId: number) {
   })
 }
 
-// 今日の日報から、やりたいことの一覧に出す印を求める
+// 今日の日報から、やりたいことの一覧に出す印を求める。日報の画面と同じキャッシュを使う
 export function useTodayTodoMarks() {
-  const report = useDailyReport(useToday())
-  return { ...report, data: report.data && todayTodoMarks(report.data) }
+  const today = useToday()
+  return useQuery({
+    queryKey: dailyReportKeys.detail(today),
+    queryFn: () => fetchDailyReport(today),
+    select: todayTodoMarks,
+  })
 }

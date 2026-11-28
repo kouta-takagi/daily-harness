@@ -57,6 +57,12 @@ RSpec.describe Todo::Completable, type: :model do
       expect(Todo.completed.with_last_done_on.sole.last_done_on).to eq(Date.new(2026, 11, 25))
     end
 
+    it "「やった」の項目が無いものは入らない" do
+      record_all([ [ todo, Date.new(2026, 11, 20), :partial ], [ routine, Date.new(2026, 11, 21), :not_done ] ])
+
+      expect(Todo.with_last_done_on).to be_empty
+    end
+
     it "やりたいことごとに1行にまとまる" do
       other_todo = create(:todo, user:)
       record_all([

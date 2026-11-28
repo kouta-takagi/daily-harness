@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import type { CompletedTodo } from '../../lib/types'
+import type { CompletedTodo } from '@/features/todo'
 import { CompletedTodos } from '../CompletedTodos'
 
 const completed: CompletedTodo[] = [

@@ -11,6 +11,11 @@ export type Todo = {
   archived_at: string | null
 }
 
+// 最後に「やった」になった日を添えた、完了したやりたいこと
+export type CompletedTodo = Todo & {
+  done_on: string
+}
+
 export type PasteResponse = {
   count: number
 }
