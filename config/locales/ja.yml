@@ -18,6 +18,7 @@ ja:
     format: "%{attribute}%{message}"
     messages:
       blank: を入力してください
+      required: を選んでください
       invalid: は正しい形で入力してください
       taken: はすでに使われています
       too_short: は%{count}文字以上で入力してください

@@ -21,7 +21,9 @@ function renderSettings(target: Todo) {
 }
 
 describe('TodoSettings', () => {
-  beforeEach(() => vi.mocked(updateTodo).mockResolvedValue(todo))
+  beforeEach(() => {
+    vi.mocked(updateTodo).mockResolvedValue(todo)
+  })
   afterEach(() => vi.clearAllMocks())
 
   it('名前は、欄から離れた時に、名前だけを保存する', async () => {
@@ -59,6 +61,16 @@ describe('TodoSettings', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'グループ' }), { target: { value: '2' } })
 
     await waitFor(() => expect(updateTodo).toHaveBeenCalledWith(1, { todo_group_id: 2 }))
+  })
+
+  it('保存の返事が来るまでは、ルーチンとグループを選び直せない', async () => {
+    vi.mocked(updateTodo).mockReturnValue(new Promise(() => {}))
+    renderSettings(todo)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'ルーチン' }))
+
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'ルーチン' })).toBeDisabled())
+    expect(screen.getByRole('combobox', { name: 'グループ' })).toBeDisabled()
   })
 
   it('しまったものは、どの欄も直せない', () => {

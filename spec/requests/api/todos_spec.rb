@@ -135,6 +135,20 @@ RSpec.describe "やりたいことの API", type: :request do
         expect(todo.reload.todo_group).to eq(user.todo_groups.second)
       end
 
+      it "他の人のグループを指せば、422 を返し、グループを変えない" do
+        patch "/api/todos/#{todo.id}", params: { todo: { todo_group_id: other.todo_groups.first.id } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(todo.reload.todo_group).to eq(todo_group)
+      end
+
+      it "無いグループを指せば、422 で文言を返す" do
+        patch "/api/todos/#{todo.id}", params: { todo: { todo_group_id: 0 } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "グループを選んでください" ])
+      end
+
       it "user_id としまった時刻を送っても、変えない" do
         patch "/api/todos/#{todo.id}", params: { todo: { user_id: other.id, archived_at: Time.current } }, as: :json
 

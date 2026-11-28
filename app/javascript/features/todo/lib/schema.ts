@@ -51,10 +51,12 @@ export const pasteSchema = z.object({
       context.addIssue({ code: 'custom', message: `一度に貼り付けられるのは${PASTE_LINES_MAX}行までです` })
       return
     }
-    for (const line of lines) {
+    // 欄の下には文言を1つしか出せないので、誤りの行を改行でつないで1つにする
+    const messages = lines.flatMap((line) => {
       const result = todoNameSchema.safeParse(line.name)
-      if (!result.success) context.addIssue({ code: 'custom', message: `${line.number}行目: ${result.error.issues[0].message}` })
-    }
+      return result.success ? [] : [`${line.number}行目: ${result.error.issues[0].message}`]
+    })
+    if (messages.length > 0) context.addIssue({ code: 'custom', message: messages.join('\n') })
   }),
   todo_group_id: todoGroupIdSchema,
 })

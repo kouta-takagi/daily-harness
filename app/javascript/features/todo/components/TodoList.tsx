@@ -19,8 +19,8 @@ export function TodoList({ todos, groups }: Props) {
   const [filter, setFilter] = useState<GroupFilter>('all')
   const [query, setQuery] = useState('')
   const grouped = groupTodos(todos, groups, filter, query)
-  // 登録の窓のグループの初期値は、選んでいるタブのグループ
-  const defaultGroupId = filter === 'all' ? groups[0].id : filter
+  // 登録の窓のグループの初期値は、選んでいるタブのグループ。グループが無ければ登録の窓を出さない
+  const defaultGroupId = filter === 'all' ? groups[0]?.id : filter
 
   const tabs: { value: GroupFilter; label: string; count: number }[] = [
     { value: 'all', label: 'すべて', count: todos.length },
@@ -36,8 +36,12 @@ export function TodoList({ todos, groups }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-[32px] font-bold">やりたいこと</h1>
         <TodoGroupsDialog groups={groups} />
-        <TodoPasteDialog groups={groups} defaultGroupId={defaultGroupId} />
-        <TodoCreateDialog groups={groups} defaultGroupId={defaultGroupId} />
+        {defaultGroupId !== undefined && (
+          <>
+            <TodoPasteDialog groups={groups} defaultGroupId={defaultGroupId} />
+            <TodoCreateDialog groups={groups} defaultGroupId={defaultGroupId} />
+          </>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-b">

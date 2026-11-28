@@ -72,6 +72,12 @@ describe('pasteSchema', () => {
     expect(parse(`筋トレ\n\n${'あ'.repeat(101)}`).error?.issues[0].message).toBe('3行目: 名前は100文字以内で入力してください')
   })
 
+  it('長すぎる行が2つあれば、両方の行を改行でつないだ文言で断る', () => {
+    expect(parse(`${'あ'.repeat(101)}\n筋トレ\n${'い'.repeat(101)}`).error?.issues[0].message).toBe(
+      '1行目: 名前は100文字以内で入力してください\n3行目: 名前は100文字以内で入力してください',
+    )
+  })
+
   it('200行なら通す', () => {
     expect(parse(Array.from({ length: 200 }, (_, i) => `行${i}`).join('\n')).success).toBe(true)
   })

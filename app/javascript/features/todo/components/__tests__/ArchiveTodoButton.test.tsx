@@ -18,7 +18,9 @@ function renderButton(onArchived = vi.fn()) {
 }
 
 describe('ArchiveTodoButton', () => {
-  beforeEach(() => vi.mocked(archiveTodo).mockResolvedValue({ ...todo, archived_at: '2026-11-28T21:00:00+09:00' }))
+  beforeEach(() => {
+    vi.mocked(archiveTodo).mockResolvedValue({ ...todo, archived_at: '2026-11-28T21:00:00+09:00' })
+  })
   afterEach(() => vi.clearAllMocks())
 
   it('しまうを押しただけでは、しまわずに確かめる', () => {

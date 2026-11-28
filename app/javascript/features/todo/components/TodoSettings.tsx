@@ -16,6 +16,8 @@ type Props = {
 export function TodoSettings({ todo, groups }: Props) {
   const updateTodo = useUpdateTodo(todo.id)
   const readOnly = todo.archived_at !== null
+  // 保存の返事が来るまでは、前の値から次の値を作ってしまうので、選び直せないようにする
+  const saving = updateTodo.isPending
 
   return (
     <aside aria-label="設定" className="flex min-w-0 flex-[1_1_260px] flex-col gap-[18px] rounded-xl border bg-card p-5">
@@ -31,7 +33,7 @@ export function TodoSettings({ todo, groups }: Props) {
         グループ
         <TodoGroupSelect
           groups={groups}
-          disabled={readOnly}
+          disabled={readOnly || saving}
           value={String(todo.todo_group_id)}
           onChange={(event) => updateTodo.mutate({ todo_group_id: Number(event.target.value) })}
           className="text-foreground"
@@ -44,7 +46,7 @@ export function TodoSettings({ todo, groups }: Props) {
         </div>
         <Switch
           aria-label="ルーチン"
-          disabled={readOnly}
+          disabled={readOnly || saving}
           checked={todo.routine}
           onCheckedChange={(routine) => updateTodo.mutate({ routine })}
         />
