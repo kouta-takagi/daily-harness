@@ -27,8 +27,8 @@ class DailyReportTodo < ApplicationRecord
   def move(direction)
     siblings = daily_report.daily_report_todos.other.ordered.to_a
     index = siblings.index(self)
-    target = direction.to_s == "up" ? index - 1 : index + 1
-    return if target.negative? || target >= siblings.size
+    target = index + { "up" => -1, "down" => 1 }.fetch(direction.to_s, 0)
+    return if target == index || target.negative? || target >= siblings.size
 
     siblings[index], siblings[target] = siblings[target], siblings[index]
     transaction do

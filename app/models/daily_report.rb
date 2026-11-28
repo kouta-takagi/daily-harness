@@ -22,8 +22,8 @@ class DailyReport < ApplicationRecord
   end
 
   # 項目を足す。ハイライトは入れ直すと置き換わり、その他は末尾に付く
-  def add_todo!(todo_id:, kind:)
-    item = daily_report_todos.build(todo_id:, kind:)
+  def add_todo!(attributes)
+    item = daily_report_todos.build(attributes)
     daily_report_todos.highlight.destroy_all if item.highlight?
     item.position = item.highlight? ? 0 : next_other_position
     item.save!

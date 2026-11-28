@@ -1,7 +1,7 @@
 # やりたいことの一覧、詳細、登録、直す API
 class Api::TodosController < ApplicationController
   def index
-    @todos = current_user.todos.active.order(:id)
+    @todos = current_user.todos.active.not_completed.order(:id)
   end
 
   def show

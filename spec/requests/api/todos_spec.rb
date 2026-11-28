@@ -30,6 +30,25 @@ RSpec.describe "やりたいことの API", type: :request do
         expect(response.parsed_body.pluck("id")).to eq([ first.id, second.id ])
         expect(response.parsed_body.first.keys).to contain_exactly("id", "name", "routine", "todo_group_id", "archived_at")
       end
+
+      context "日報の項目に結果があるとき" do
+        let(:report) { create(:daily_report, user:) }
+        let(:routine) { create(:todo, user:, todo_group:, routine: true) }
+        let!(:done_item) { create(:daily_report_todo, daily_report: report, todo:, result: :done) }
+
+        before { create(:daily_report_todo, daily_report: report, todo: routine, result: :done) }
+
+        it "完了したもの(ルーチンでなく、どこかで「やった」)は返さず、ルーチンは「やった」でも返す" do
+          get "/api/todos", as: :json
+          expect(response.parsed_body.pluck("id")).to eq([ routine.id ])
+        end
+
+        it "「やった」を直すと、また返す" do
+          done_item.update!(result: :partial)
+          get "/api/todos", as: :json
+          expect(response.parsed_body.pluck("id")).to eq([ todo.id, routine.id ])
+        end
+      end
     end
   end
 
