@@ -39,3 +39,26 @@ if previous.daily_report_todos.none?
   previous.daily_report_strategies.create!(strategy: user.strategies.find_by!(name: "筋トレをする"))
   previous.update!(diary: "午前はカフェで集中できた。", gratitude: "店員さんが電源のある席を教えてくれた。")
 end
+
+# 前の日より前に戦略を使った記録。戦略の一覧の並べ替えと、詳細のグラフと感想を確かめるため。
+# 値は [何日前, 評価, 感想]。評価が空の日は、使わなかった日として数えない
+strategy_usages = {
+  "カフェで作業する" => [
+    [ 4, 5, "コメダの午前。いちばん進んだ日" ], [ 6, 2, "スタバは混んでいて、1時間で出た" ],
+    [ 9, 3, "" ], [ 11, 4, "近所の喫茶店。Wi-Fi が遅いが、書く作業なら困らない" ], [ 13, nil, "" ]
+  ],
+  "スマホを時間式の金庫に入れる" => (2..40).step(3).each_with_index.map { |days_ago, index| [ days_ago, [ 3, 4, 5 ][index % 3], "" ] },
+  "コーヒーを飲む" => [ [ 2, 3, "午後に眠くなった" ], [ 3, 4, "" ] ],
+  "画面から目を離して遠くを見る" => [ [ 20, 5, "目の疲れが取れた" ] ]
+}
+
+strategy_usages.each do |name, usages|
+  strategy = user.strategies.find_by!(name:)
+  usages.each do |days_ago, rating, impression|
+    report = user.daily_reports.find_or_create_by!(date: today - days_ago)
+    report.daily_report_strategies.find_or_create_by!(strategy:) do |item|
+      item.rating = rating
+      item.impression = impression
+    end
+  end
+end
