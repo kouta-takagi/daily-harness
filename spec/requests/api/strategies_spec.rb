@@ -138,6 +138,22 @@ RSpec.describe "戦略の API", type: :request do
         expect(strategy.reload.memo).to eq("スタバ: 混む")
       end
 
+      it "戦略メモが10,000文字を超えたら、422 で文言を返し、変えない" do
+        patch "/api/strategies/#{strategy.id}", params: { strategy: { memo: "あ" * 10_001 } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "戦略メモは10000文字以内で入力してください" ])
+        expect(strategy.reload.memo).to eq("")
+      end
+
+      it "種類を空にしたら、422 で文言を返し、変えない" do
+        patch "/api/strategies/#{strategy.id}", params: { strategy: { kind: "" } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq("errors" => [ "種類を選んでください" ])
+        expect(strategy.reload.kind).to eq("laser")
+      end
+
       it "user_id としまった時刻を送っても、変えない" do
         patch "/api/strategies/#{strategy.id}", params: { strategy: { user_id: other.id, archived_at: Time.current } }, as: :json
 
