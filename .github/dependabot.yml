@@ -1,0 +1,57 @@
+# 更新 PR を merge する前の確かめ方は、development-workflow skill の「Dependabot の更新 PR」
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly
+    assignees: ["kouta-takagi"]
+    commit-message:
+      prefix: chore
+      include: scope
+    # 公開直後の版を掴まない(サプライチェーン攻撃の版は、数時間から1日で取り下げられることが多い)
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 7
+    groups:
+      production-minor-and-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      development-minor-and-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    assignees: ["kouta-takagi"]
+    commit-message:
+      prefix: chore
+      include: scope
+    # 公開直後の版を掴まない(サプライチェーン攻撃の版は、数時間から1日で取り下げられることが多い)
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 7
+    groups:
+      production-minor-and-patch:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+      development-minor-and-patch:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+  # FROM の行に文字で書いた版だけが見える。変数で書いた版と COPY --from= の版は見えない
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    assignees: ["kouta-takagi"]
+    commit-message:
+      prefix: chore
+      include: scope
+    # docker は版の種類ごとの日数に対応していないので、一律の日数だけを置く
+    cooldown:
+      default-days: 7
