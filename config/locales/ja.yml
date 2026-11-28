@@ -1,10 +1,16 @@
 ja:
   activerecord:
+    errors:
+      messages:
+        record_invalid: "保存できませんでした: %{errors}"
     models:
       user: アカウント
       todo_group: グループ
       todo: やりたいこと
       strategy: 戦略
+      daily_report: 日報
+      daily_report_todo: 項目
+      daily_report_strategy: 日報で使った戦略
     attributes:
       user:
         email: メールアドレス
@@ -19,6 +25,22 @@ ja:
         name: 名前
         kind: 種類
         memo: 戦略メモ
+      daily_report:
+        date: 日付
+        diary: 日記
+        gratitude: 感謝
+      daily_report_todo:
+        todo: やりたいこと
+        todo_id: やりたいこと
+        kind: 種類
+        position: 並び
+        result: 結果
+        memo: メモ
+      daily_report_strategy:
+        strategy: 戦略
+        strategy_id: 戦略
+        rating: 評価
+        impression: 感想
   errors:
     format: "%{attribute}%{message}"
     messages:
