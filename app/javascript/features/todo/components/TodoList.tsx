@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ROUTES } from '@/app/routes'
 import { cn } from '@/shared/ui/cn'
@@ -13,9 +13,13 @@ import { TodoPasteDialog } from './TodoPasteDialog'
 type Props = {
   todos: Todo[]
   groups: TodoGroup[]
+  highlightTodoId?: number | null
+  missedTodoIds?: number[]
+  // 一覧の下に出す、完了したもの
+  completed?: ReactNode
 }
 
-export function TodoList({ todos, groups }: Props) {
+export function TodoList({ todos, groups, highlightTodoId = null, missedTodoIds = [], completed }: Props) {
   const [filter, setFilter] = useState<GroupFilter>('all')
   const [query, setQuery] = useState('')
   const grouped = groupTodos(todos, groups, filter, query)
@@ -94,12 +98,18 @@ export function TodoList({ todos, groups }: Props) {
                 <li key={todo.id} className="border-t border-divider first:border-t-0">
                   <Link
                     to={ROUTES.todo(todo.id)}
-                    className="grid grid-cols-[22px_minmax(0,1fr)_16px] items-center gap-3.5 px-[18px] py-3.5 text-foreground no-underline"
+                    className="grid grid-cols-[22px_minmax(0,1fr)_auto_16px] items-center gap-3.5 px-[18px] py-3.5 text-foreground no-underline"
                   >
                     <span className="size-[18px] rounded-full border-[1.5px] border-faint" aria-hidden="true" />
                     <span className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
                       {todo.name}
                       {todo.routine && <RoutineBadge />}
+                      {missedTodoIds.includes(todo.id) && (
+                        <span className="rounded-full bg-[#fcefe5] px-2 py-px text-xs font-normal text-[#a1460c]">昨日やらなかった</span>
+                      )}
+                    </span>
+                    <span className="text-xs whitespace-nowrap text-muted-foreground">
+                      {todo.id === highlightTodoId && '今日のハイライト'}
                     </span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="stroke-faint" strokeWidth="2" aria-hidden="true">
                       <path d="M9 6l6 6-6 6" />
@@ -111,6 +121,8 @@ export function TodoList({ todos, groups }: Props) {
           </section>
         ))
       )}
+
+      {completed}
     </div>
   )
 }

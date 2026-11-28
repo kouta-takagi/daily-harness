@@ -18,8 +18,12 @@ Rails.application.routes.draw do
       resource :paste, only: :create, module: :todo_groups
     end
     resources :todos, only: %i[index show create update] do
-      resource :archive, only: :create, module: :todos
+      scope module: :todos do
+        resource :archive, only: :create
+        resources :daily_report_todos, only: :index
+      end
     end
+    resources :completed_todos, only: :index
     resources :strategies, only: %i[index show create update] do
       scope module: :strategies do
         resource :archive, only: :create
